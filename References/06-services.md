@@ -1,6 +1,6 @@
 # 06 · 服务与依赖
 
-> 精简提炼自 develop/framework/service、develop/framework/events、reference/event-producer-consumer、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.0-alpha.1** + `@deepseek-ai/*` **0.2.3-alpha.2**）为准。逐版本变化见 `References/00-INDEX.md`。
+> 精简提炼自 develop/framework/service、develop/framework/events、reference/event-producer-consumer、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.0-alpha.3** + `@deepseek-ai/*` **0.2.3-alpha.4**）为准。逐版本变化见 `References/00-INDEX.md`。
 
 本文覆盖服务与依赖模型（§1-§5）与实践规则（§8）。事件系统与 Harness 常用事件速览见 06b-events.md。
 

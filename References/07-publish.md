@@ -1,6 +1,6 @@
 # 07 · 打包与安装插件
 
-> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）；§2 的版本契约、bundle 清单迁包与 executor 挂载要求已按 0.2.1-rc.2 ~ 0.2.2-rc.3 修订。
+> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.2.3-alpha.3 修订。
 
 ## 1. 两个概念：组合包（bundle）与 profile
 
@@ -47,12 +47,12 @@ manifest 另有两个可选的新键：`dsh.manifestVersion: 1`（manifest 格�
 
 **官方 bundle 清单迁包（0.2.1-rc.2 起）**：`PROFILE_TEMPLATES`、`ProfileTemplate`、`DEFAULT_PROFILE_BUNDLES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`OFFICIAL_ON_DEMAND_CATALOG`、`OfficialBundleCatalogEntry` **不再从 `@deepseek-ai/dsh-app-boot` 导出**，改从新包 **`@deepseek-ai/dsh-official-bundles`** 导出（值与类型不变）。依赖这些清单的插件 / CLI 工具必须**加依赖并改 import 来源**；`initProfile`、`loadProfile` 等其它名字**仍从 `@deepseek-ai/dsh-app-boot` 导入**。
 
-**自定义组合必须挂工具 executor（0.2.1-rc.2 起）**：`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**（加载时直接拒绝），Native / PTC 执行改由 `@deepseek-ai/dsh-tool-executor-native` / `@deepseek-ai/dsh-tool-executor-ptc` 承担。随附 profile 都挂了 executor；**自定义 `cordis.yml` / patch 漏挂会导致启动失败**（不是降级）。
+**自定义组合必须挂工具根注册表（0.2.3-alpha.3 起）**：`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**（加载时直接拒绝），Native / PTC 执行改由 `@deepseek-ai/dsh-tool-registry-native` / `@deepseek-ai/dsh-tool-registry-ptc`（行 `tool-registry-native` / `tool-registry-ptc`）承担，旧 executor 包已删。随附 profile 都挂了根；**自定义 `cordis.yml` / patch 漏挂会导致启动失败**（不是降级）。
 
 **依赖 / 激活顺序要求**：
 
 - `@deepseek-ai/dsh-user-approval` **必须排在 `@deepseek-ai/dsh-session-projection` 之后**——`ApprovalService` 依赖 `sessionProjections`，缺失或未就绪时激活会**失败**（**不再退化为回读事件日志**）。
-- 工具 executor 行（`tool-executor-native` / `tool-executor-ptc`）**必须启用**，否则启动失败。
+- 工具根行（`tool-registry-native` / `tool-registry-ptc`）**必须启用**，否则启动失败。
 - `@deepseek-ai/dsh-tool-subagent/model-selection-settings`（若需要多模型路由）**必须排在创建 Agent 之前**，并提供 `sessions` 与 `sessionProjections` 服务。
 
 ## 3. profile 结构（自动维护）
@@ -106,6 +106,7 @@ dsh plugin --profile demo remove dsh-hello-plugin  # 同时移除依赖和对应
 - 用户可在自己 profile 的 patch 中覆盖你的行 → 优先给出用户大概率保留的默认值，其余交给 schema。
 - 你用 `!!js` 从运行时服务读值时（如 `port: !!js ctx.webStartup.port ?? 8080`），用户 patch 用字面量替换整个 `config` 会连同这次运行时读取一起去掉。
 - 内置组合包名（`@deepseek-ai/dsh-base`、`@deepseek-ai/dsh-web-app`、`@deepseek-ai/dsh-headless`、`@deepseek-ai/dsh-sdk-app`、`@deepseek-ai/dsh-sdk-minimal`、`@deepseek-ai/dsh-acp-app`）先从 dsh 安装目录解析，再从 profile 的 `node_modules` 解析；pnpm 只管后者。**安装的包拥有自己的依赖**，组合包可放心依赖 `@deepseek-ai/dsh-base` 存在且与安装一致。
+- **bundle 插入行按 bundle 自身依赖选包（0.2.3-alpha.2 起）**：bundle 以 `dependencies`/`optionalDependencies` 声明某包时，其插入行（及 profile patch 同名行）加载 bundle 自己的那份，profile 同名副本不再顶替；peer/dev 或未声明时不变。要换行实现：`--dump-config` 找行 `id`，禁用它并按路径插入自己的副本（包名只选 bundle 那份）。
 
 
 > 本主题的官方文档链接见 `07b-publish-advanced.md` 末尾。

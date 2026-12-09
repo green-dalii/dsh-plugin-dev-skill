@@ -3,15 +3,15 @@ name: dsh-plugin-dev-skill
 description: 指导任何 Agent 正确、高效、符合规范地开发 DeepSeek Harness（DSH）插件。涵盖 Tool（defineTool）、LLM 适配器、服务与依赖、事件系统、配置、打包发布，以及 Cordis 框架的心智模型、代码模板与验证清单。
 whenToUse: 当任务涉及为 DeepSeek Harness 编写/修改/调试插件（tool、LLM adapter、服务提供方、钩子、UI、协议桥等），编写或修改 cordis.yml / cordis.patch.yml / dsh.profile / dsh.bundle 配置，使用 dsh plugin 命令，或需要理解 ctx.tools、ctx.llm、ctx.agents、ctx.sessions 等服务与 tools/*、agent/*、session/event 等事件时，加载本技能。
 metadata:
-  version: 0.10.0
+  version: 0.11.0
   upstream: https://github.com/green-dalii/dsh-plugin-dev-skill
-  sdk-baseline: 0.2.3-alpha.2
+  sdk-baseline: 0.2.3-alpha.4
 ---
 
 # DeepSeek Harness Plugin Dev Skill
 
 > **本文件是索引与铁律，不是手册。** 操作手册正文在 `References/`（每篇都在 8,192 字符以内，可安全整篇读取）。
-> **SDK 基线**：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。所有 API 陈述以此为准。
+> **SDK 基线**：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。所有 API 陈述以此为准。
 > ⚠️ **载入后先执行 §1**，再开始干活。
 
 ## 0. 与 DSH 内置 `dsh-doc` 的分工（两者并存，不是替代关系）
@@ -48,7 +48,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 6. **展示回调必须是纯函数**：`output.render` / `presentCall` / `presentResult` 会在实时流**与会话回放**中运行，不做 I/O、不读会话状态。
 7. **工具返回规范值**：`execute` 返回 `output.schema` 声明的 JSON 值，人读文本归 `output.render`；不要返回内容块。
 8. **waterfall 观察者必须 `next()`**；不调 `next()` 是「有意短路」，只属于拥有该决策的监听器。
-9. **工具声明只能用 `when` 条件**：0.2.1-rc.2 起 `system-prompt/assemble` 不再携带工具数组，读 `assembly.tools` 会拿到 `undefined`。
+9. **工具可见性由每 Agent 注册表决定**：0.2.3-alpha.3 起 `when` / `resolve()` 已删除（rc.2 起 assemble 不携带工具数组）；按 Agent 条件提供工具改用 `AgentToolRegistry.set(agent, names)`，整套工具说明放工具 `guidance`（细节见 `03c-tools-pipeline.md` §7）。
 10. **补丁整行替换 `config`**（不是深合并）：覆盖别层某行时，重述该行需要的**每一个**键。
 
 ## 3. 版本演进（细节见 `12b-migration-errors.md` 与 `13-upgrade-guides.md`）
@@ -59,7 +59,8 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | 0.2.1-alpha.1~4 | 基本无公共 API 破坏；`engines.dsh` 优先于 peer、`peers`→`requirements`；`plugin_market` 加入 |
 | 0.2.1-rc.1 ~ 0.2.2-alpha.2 | **大重构**：executor 拆成独立插件、工具声明改 `when` 准入、`agent/request` 不再公开、session 投影改异步 handle、`purpose` 改声明式 |
 | 0.2.2-alpha.3 ~ rc.3 | cordis **4.1.0**；错误契约重构（`dsh-error`、`LLM_FAILURE_CODES`、`ToolGuardDenial`、`ApprovalError`）；`Session.append` 批量重载；子代理全面具名；`ctx.officeKit` |
-| 0.2.2-rc.4 ~ **0.2.3-alpha.2（基线）** | cordis **4.2.0-alpha.1**；`cordis_inspect` 合并双探针；PTC 默认 scoped REPL、协议 5；`ctx.deepseekAuth` 统一凭据；系统消息改增量 section；`working_directory` / `create_worktree` 工具移除；`list_agents` 结果改形；Node 要求 `^24.22.3` |
+| 0.2.2-rc.4 ~ 0.2.3-alpha.2 | cordis **4.2.0-alpha.1**；`cordis_inspect` 合并双探针；PTC 默认 scoped REPL、协议 5；`ctx.deepseekAuth` 统一凭据；系统消息改增量 section；`working_directory` / `create_worktree` 工具移除；`list_agents` 结果改形；Node 要求 `^24.22.3` |
+| 0.2.3-alpha.3 ~ **alpha.4（基线）** | cordis **4.2.0-alpha.3**；executor 改根注册表（`setRoot`）、`when` 删除；Session 数据层三包拆分；cordis `emit` 错误隔离；pi-ai 1.8.0；`INVALID_TOOL_ARGUMENTS`。alpha.2 目录 30 篇与 alpha.3 目录 24 篇增量已并入 `12c`，见 `13` |
 
 ## 4. 索引：任务 → 读哪篇
 
@@ -70,7 +71,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | 建立 DSH / Cordis 心智模型 | `01-dsh-architecture.md` + `09-cordis-primer.md` |
 | 写第一个插件（形态、inject、effect、生命周期、HMR） | `02-plugin-basics.md` |
 | 写 Tool：`defineTool`、schema、后台任务、UI 卡片 | `03-tools.md` → `03b-tools-advanced.md` |
-| 工具步骤准入 / executor 插件 | `03c-tools-pipeline.md` |
+| 工具流水线：根注册表 / 每-Agent 注册表 / 执行器迁移 | `03c-tools-pipeline.md` |
 | PTC 运行时细节（程序格式、scoped REPL、截断、检查、图片值） | `03d-ptc-runtime.md` |
 | 插件配置（Schemastery、设置页） | `04-config.md` |
 | 写 LLM 适配器（StreamChunk、模型元数据） | `05-llm-adapter.md` |
@@ -85,7 +86,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | 扩展模式与「功能 → 机制」映射 | `11-cookbook.md` |
 | 通用错误对照自查 | `12-mistakes.md` |
 | 版本破坏性变更对照（至 rc.3） | `12b-migration-errors.md` |
-| 版本破坏性变更对照（rc.4 ~ 0.2.3-alpha.2） | `12c-migration-errors.md` |
+| 版本破坏性变更对照（rc.4 ~ 0.2.3-alpha.4） | `12c-migration-errors.md` |
 | 升级指南原文索引、官方链接、与 `dsh-doc` 的分工 | `13-upgrade-guides.md` |
 | 开发流程四阶段、覆盖范围边界（UI / Schedule / 子代理 / Web 搜索） | `14-workflow-and-scope.md` |
 | 本技能自我更新流程（完整版） | `15-self-update.md` |

@@ -1,6 +1,6 @@
 # 01 · DSH 架构总览
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
 
 > 精简提炼自官方文档（guide + develop/basic/publish + CLI 参考 + architecture）。目标：建立“DSH 是什么、插件如何被加载与组合”的整体地图。
 
@@ -90,7 +90,7 @@ profile 目录含：`package.json`（树外插件依赖 + `dsh.profile` manifest
 
 一个轮次（turn）沿同一条循环流经以下核心包（向 Cordis 树贡献内容的部分核心包）：
 
-1. `packages/core/session` — 仅追加的 `SessionEvent` 日志与内存 store（唯一真源，`ctx.sessions`）
+1. `packages/core/session`（接口/类型）+ `session-store`（插件，`ctx.sessions`）+ `session-data`（数据层，`ctx.sessionData`；0.2.3-alpha.3 起三包拆分）— 仅追加 `SessionEvent` 日志与内存 store（唯一真源）
 2. `packages/core/system-prompt` — 提示词段落与工具 schema 组装（`ctx.systemPrompt`）
 3. `packages/core/tools` — 带作用域的工具注册表与受保护执行流水线（`ctx.tools`）
 4. `packages/core/agent` — `Agent` 接口、实时注册表、发起者作用域、`agent/*` 事件（`ctx.agents`）

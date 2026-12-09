@@ -1,6 +1,6 @@
 # 04 · 插件配置与 Schemastery
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
 
 > 精简提炼自 develop/basic/config、cordis-tutorial 第 5 章。
 

@@ -1,6 +1,6 @@
 # 08b · 能力 Seam 目录（一）：核心服务
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
 
 > 本篇承接 `08-capability-layering.md` 的 `## 5.` 能力 Seam 目录，是其中的前半张表（核心服务部分）。
 > 平台、UI 与演进部分见 `08c-seams-platform.md`；分层设计概念与设计要点见 `08-capability-layering.md`。
@@ -11,9 +11,10 @@ harness 的核心服务（`ctx.<key>` → 角色 → 说明）：
 |---|---|---|
 | `ctx.llm` | seam | LLM 流服务；适配器（`llm-deepseek`/`llm-pi-ai`，测试用 `llm-replay`）注册提供方实现 |
 | `ctx.deepseekLlmApiExtensions` | seam | 插件准备彼此独立的顶层请求字段，官方适配器合并后再提交交付状态 |
-| `ctx.tools` | core | 工具注册表 + 步骤准入 + 执行器选择；`dsh-tool-*` 系列消费。**0.2.1-rc.2 起**：只负责注册与选择执行器，执行由 `@deepseek-ai/dsh-tool-executor-native` / `-ptc` 承担（旧的 `mode` 配置与 `ctx.tools.presentAs()` 已删除 / 移除）；工具声明由注册项的 `when` 条件决定（`system-prompt/assemble` 不再携带工具数组） |
+| `ctx.tools` | core | 工具注册表 + 根选择 + 批量执行；`dsh-tool-*` 系列消费。**0.2.3-alpha.3 起**：`ctx.tools` 只负责注册/纳入/限制与 `setRoot` 选根，`execute()` 统一调度，条目回答由根（`ToolRegistry`）承担（旧 executor 包/接口与 `when` 准入已删；详见 `03c` §7/§9） |
 | `ctx.agents` | core | 实时 Agent 注册表、创建/恢复工厂 seam、发起者传播 |
-| `ctx.sessions` | core | 仅追加 Session 实例，发出持久会话事件流 |
+| `ctx.sessions` | core | 仅追加 Session 实例，发出持久会话事件流。**0.2.3-alpha.3 起**由 `@deepseek-ai/dsh-session-store` 提供（`dsh-session` 仅接口/类型，无插件）；构造先经 `ctx.sessionData` 建可写 data，再 `prepare`+`flush`+`enter`/`announce`（见迁移行） |
+| `ctx.sessionData` | seam | Session 数据层抽象（`@deepseek-ai/dsh-session-data`）；`create`/`open`/`fork` 产可写 data，`readonlyView`/`evaluateState` 读。无提供方时 AgentLoop 不加载、创建失败；持久提供方 `@deepseek-ai/dsh-session-data-persisted` 挂在 store 与持久后端旁 |
 | `ctx.systemPrompt` | core | 每步收集提示词段落与模型可见工具 schema |
 | `ctx.sessionTitle` | seam | 会话标题：确定性回退 + 唯一可选异步提供方（`session-title-*-llm`） |
 | `ctx.sessionProjections` | core | 各领域注册状态驱动的折叠单元。**0.2.1-rc.2 起**：`register(def)` 返回 **`Promise<ProjectionHandle<S>>`**（thenable，`instanceof Promise` 为 `false`），必须 await 并持有 handle；状态读取用属主服务方法或 `handle.stateOf(session)`，旧的 `stateOf(session, key)` 已废弃、`SessionProjectionStateMap` 已移除 |
@@ -43,7 +44,7 @@ harness 的核心服务（`ctx.<key>` → 角色 → 说明）：
 | `ctx.compaction` | seam | 上下文压缩；`compaction-basic` 提供 |
 | `ctx.tokenMeter` | core | token 计量 |
 
-### `0.2.3-alpha.2` 迁移行（核心服务）
+### `0.2.3-alpha.2` 迁移行（核心服务，历史）
 
 | 旧 | 新 |
 |---|---|
@@ -54,5 +55,14 @@ harness 的核心服务（`ctx.<key>` → 角色 → 说明）：
 | `ctx.sessionQuery.inspectSession(sessionId, read, signal?)` | 已删除（类型调用编译失败、无类型运行时 reject）；改用 `using observation = await ctx.sessionQuery.observeSession(sessionId, { signal })` → `observation.projections?.values[key]`，live 与冷会话都算到日志末尾、无需 attach/resume；非 wire 状态走属主服务。**12c 迁移表亦应登记此项** |
 | 初始任务 `user/message.source: { kind: 'user' }` | `{ kind: 'agent-message', form: 'relay', senderSessionId: '<parent session id>' }`，内容前缀 `Agent <parent name> sent a message: `；`$skill` 不再加载 skill、Session 引用不展开；按 `agent-message` 且 `senderSessionId` == 子代理 `parentSession` 匹配并丢掉首个 content block，旧会话仍接受 `user` |
 | `model-selection-settings` 在 Agent 创建时追加 `subagent/model-selection-policy` | 不再追加；模型可选 `subagent` 工具与 `list_subagent_models` 每次调用读 `ctx.subagentModelSelection.allowedRoutes()`（返回路由或禁用时 `undefined`）；非法列表 → `SubagentError` code `INVALID_MODEL_SELECTION_SETTINGS`，不允许路由 → `MODEL_ROUTE_NOT_ALLOWED`；`@deepseek-ai/dsh-tool-subagent` 不再注入 `sessionProjections`；移除导出 `subagentModelSelectionProjectionDefinition` / `subagentModelSelectionPolicy` / `SubagentModelSelectionSettings` |
+
+### `0.2.3-alpha.3` 迁移行（Session 数据层）
+
+| 旧 | 新 |
+|---|---|
+| `dsh-tool-executor-native` / `-ptc`、`setExecutor()`、`ToolExecutor`、`register(tool,{when})`、`resolve()` | 根注册表：`dsh-tool-registry-native` / `-ptc`、`ctx.tools.setRoot(ToolRegistry)`；per-Agent 可见集 `AgentToolRegistry.set(agent, names)`；说明走定义 `guidance`（`03c` §7/§9） |
+| 组合行 `@deepseek-ai/dsh-session`；`Session.create` / `fromRestore`；`SessionStore.create/prepare/fork` 旧重载 | 行名 `@deepseek-ai/dsh-session-store`（id `session`）；先 `ctx.sessionData.create(header, {seed})` / `open(id,{mode})` 建 data，再 `ctx.sessions.prepare(data,{mode})` + `await data.flush()` + `enter`/`announce`；fork 用 `readonlyView().fork(childId,{at})`（`at` 必填）；类值从 `dsh-session-store` 导入 |
+| 空 seed `[]` 写 `session/end-seed` 于 seq 0 | 不写（与省略 seed 相同）；日志 seq 左移一位，权限预设按新会话记 `defaultPreset`；fork 子会话（`isSeeded`）与恢复仍写标记 |
+| `exec.parent` 为 token | `exec.parent?.token` 取 token，`exec.parent.environment` 为外层目标；构造嵌套调用传 `{ token: exec.token, environment: exec.environment }` |
 
 > 本主题的官方文档链接见 `08-capability-layering.md` 末尾。

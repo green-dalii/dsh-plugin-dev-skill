@@ -3,14 +3,14 @@
 **English** | [简体中文](README.zh-CN.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Updated](https://img.shields.io/badge/updated-2026--11--26-informational)](CHANGELOG.md)
-[![Skill version](https://img.shields.io/badge/skill-0.10.0-brightgreen)](VERSION)
+[![Updated](https://img.shields.io/badge/updated-2026--12--09-informational)](CHANGELOG.md)
+[![Skill version](https://img.shields.io/badge/skill-0.11.0-brightgreen)](VERSION)
 [![deepseek-harness on GitHub](https://img.shields.io/github/stars/deepseek-ai/deepseek-harness?logo=github&label=deepseek-harness)](https://github.com/deepseek-ai/deepseek-harness)
 [![Docs](https://img.shields.io/badge/Docs-DeepSeek%20Harness-blue)](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 **Loads in:**<br>
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3--alpha.2%20%C2%B7%20official%20compatible-blue)](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2) [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-informational)](https://code.claude.com/docs/en/skills) [![Codex CLI](https://img.shields.io/badge/Codex%20CLI-compatible-informational)](https://github.com/openai/codex) [![Pi](https://img.shields.io/badge/Pi-compatible-informational)](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) [![Cursor](https://img.shields.io/badge/Cursor-compatible-informational)](https://cursor.com/docs/context/skills) ![Google Antigravity](https://img.shields.io/badge/Google%20Antigravity-compatible-informational) [![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-compatible-informational)](https://code.visualstudio.com/docs/copilot/customization/agent-skills) [![OpenCode](https://img.shields.io/badge/OpenCode-compatible-informational)](https://opencode.ai/docs/skills/) [![Amp](https://img.shields.io/badge/Amp-compatible-informational)](https://ampcode.com/docs) [![Cline](https://img.shields.io/badge/Cline-compatible-informational)](https://docs.cline.bot) [![Goose](https://img.shields.io/badge/Goose-compatible-informational)](https://goose-docs.ai) [![Kiro](https://img.shields.io/badge/Kiro-compatible-informational)](https://kiro.dev/docs/skills/) [![Kimi Code](https://img.shields.io/badge/Kimi%20Code-compatible-informational)](https://code.kimi.com) ![ZCode](https://img.shields.io/badge/ZCode-compatible-informational) ![Minimax Code](https://img.shields.io/badge/Minimax%20Code-compatible-informational) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-standard-brightgreen)](https://agentskills.io/clients)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3--alpha.4%20%C2%B7%20official%20compatible-blue)](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.4) [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-informational)](https://code.claude.com/docs/en/skills) [![Codex CLI](https://img.shields.io/badge/Codex%20CLI-compatible-informational)](https://github.com/openai/codex) [![Pi](https://img.shields.io/badge/Pi-compatible-informational)](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) [![Cursor](https://img.shields.io/badge/Cursor-compatible-informational)](https://cursor.com/docs/context/skills) ![Google Antigravity](https://img.shields.io/badge/Google%20Antigravity-compatible-informational) [![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-compatible-informational)](https://code.visualstudio.com/docs/copilot/customization/agent-skills) [![OpenCode](https://img.shields.io/badge/OpenCode-compatible-informational)](https://opencode.ai/docs/skills/) [![Amp](https://img.shields.io/badge/Amp-compatible-informational)](https://ampcode.com/docs) [![Cline](https://img.shields.io/badge/Cline-compatible-informational)](https://docs.cline.bot) [![Goose](https://img.shields.io/badge/Goose-compatible-informational)](https://goose-docs.ai) [![Kiro](https://img.shields.io/badge/Kiro-compatible-informational)](https://kiro.dev/docs/skills/) [![Kimi Code](https://img.shields.io/badge/Kimi%20Code-compatible-informational)](https://code.kimi.com) ![ZCode](https://img.shields.io/badge/ZCode-compatible-informational) ![Minimax Code](https://img.shields.io/badge/Minimax%20Code-compatible-informational) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-standard-brightgreen)](https://agentskills.io/clients)
 
 **An agent skill that teaches any AI coding agent how to develop [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) plugins** — correctly, efficiently, and in line with the official conventions. It ships a routing index ([`SKILL.md`](SKILL.md)) plus 25 reference docs, each kept under 8,192 characters so it survives DSH's tool-result pruner intact.
 
@@ -81,7 +81,7 @@ For agent entry conventions (what an agent should do when it lands in this repo)
 
 Writing a "Hello World" DSH plugin is one line. Writing a plugin that **is right** — `defineTool` output contract honored, revertible-effect cleanup instead of manual teardown, `inject` dependency semantics, Standard-Schema configuration, correct event dispatch modes, packaging that actually installs — is what this skill encodes.
 
-It is **first-principles based**: every rule is grounded in the academic foundation of the underlying framework (Cordis, [arXiv:2608.25512](https://arxiv.org/abs/2608.25512)) and then turned into copy-pasteable code templates. Every API statement is verified against the real SDK types at the documented baseline (`@deepseek-ai/*` 0.2.3-alpha.2, cordis 4.2.0-alpha.1); the templates were validated against those types when written — they are not typechecked in CI, because the DSH SDK is not a public npm package.
+It is **first-principles based**: every rule is grounded in the academic foundation of the underlying framework (Cordis, [arXiv:2608.25512](https://arxiv.org/abs/2608.25512)) and then turned into copy-pasteable code templates. Every API statement is verified against the real SDK types at the documented baseline (`@deepseek-ai/*` 0.2.3-alpha.4, cordis 4.2.0-alpha.3); the templates were validated against those types when written — they are not typechecked in CI, because the DSH SDK is not a public npm package.
 ## Structure
 
 ```
@@ -119,7 +119,7 @@ dsh-plugin-dev-skill/
 │   ├── 11-cookbook.md           # Extension patterns (hooks/UI/protocol bridges/feature→mechanism)
 │   ├── 12-mistakes.md           # Common mistakes not tied to a version
 │   ├── 12b-migration-errors.md  # Version-tagged breaking changes (up to rc.3)
-│   ├── 12c-migration-errors.md  # Version-tagged breaking changes (rc.4 ~ 0.2.3-alpha.2)
+│   ├── 12c-migration-errors.md  # Version-tagged breaking changes (rc.4 ~ 0.2.3-alpha.4)
 │   ├── 13-upgrade-guides.md     # Upgrade-guide index, official links, dsh-doc split
 │   ├── 14-workflow-and-scope.md # Four-stage workflow + scope boundaries
 │   └── 15-self-update.md        # This skill's own update procedure
@@ -219,7 +219,7 @@ The skill body (`SKILL.md`) and reference docs are written in Chinese, matching 
 
 ### Which DeepSeek Harness version does it target?
 
-`@deepseek-ai/*` **0.2.3-alpha.2** together with cordis **4.2.0-alpha.1** — the versions every API statement was verified against. Since 0.2.0 the headline changes are the `ctx.codeRuntime` → `ctx.ptcRuntime` rename, Plugin Manager shipping with the distribution, the E2B → SSH family swap, the 0.2.1-rc.1 ~ 0.2.2-alpha.2 restructuring (executor plugins, `when`-based tool admission), the 0.2.2-rc.3 error-contract rework (`@deepseek-ai/dsh-error`, `LLM_FAILURE_CODES`), and the rc.4 ~ 0.2.3-alpha.2 changes (unified `cordis_inspect`, PTC scoped REPL default, `ctx.deepseekAuth`, incremental system sections, tool/service removals). The full delta is in [`CHANGELOG.md`](CHANGELOG.md), [`12b-migration-errors.md`](References/12b-migration-errors.md) and [`12c-migration-errors.md`](References/12c-migration-errors.md).
+`@deepseek-ai/*` **0.2.3-alpha.4** together with cordis **4.2.0-alpha.3** — the versions every API statement was verified against. Since 0.2.0 the headline changes are the `ctx.codeRuntime` → `ctx.ptcRuntime` rename, Plugin Manager shipping with the distribution, the E2B → SSH family swap, the 0.2.1-rc.1 ~ 0.2.2-alpha.2 restructuring (executor plugins, `when`-based tool admission), the 0.2.2-rc.3 error-contract rework (`@deepseek-ai/dsh-error`, `LLM_FAILURE_CODES`), the rc.4 ~ 0.2.3-alpha.2 changes (unified `cordis_inspect`, PTC scoped REPL default, `ctx.deepseekAuth`, incremental system sections, tool/service removals), and the 0.2.3-alpha.3 changes (root tool registries replacing executors, the three-package Session data layer, cordis `emit` error isolation, pi-ai 1.8.0). The full delta is in [`CHANGELOG.md`](CHANGELOG.md), [`12b-migration-errors.md`](References/12b-migration-errors.md) and [`12c-migration-errors.md`](References/12c-migration-errors.md).
 
 ### How do I keep the skill up to date?
 
@@ -232,7 +232,7 @@ Open an issue or a pull request — see [CONTRIBUTING.md](CONTRIBUTING.md). Ever
 
 - Official docs (中文 / English): https://deepseek-harness.github.io/deepseek-harness/develop/basic/
 - Source repository: https://github.com/deepseek-ai/deepseek-harness
-- Latest tagged release: https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2
+- Latest tagged release: https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.4
 - Paper: *A Programming Paradigm for Spatiotemporal Composability* (the academic foundation of Cordis; arXiv:2608.25512): https://arxiv.org/abs/2608.25512
 
 All reference docs are **condensed digests** (not verbatim copies of the official docs), organized around the goal of "developing correct, efficient, convention-compliant plugins".

@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-09
+
+SDK 基线由 `dsh-v0.2.3-alpha.2` 升到 `dsh-v0.2.3-alpha.4`（cordis 4.2.0-alpha.1 → 4.2.0-alpha.3），逐篇消化上游 alpha.2 目录 30 篇补漏与 alpha.3 目录 24 篇新增变更中与插件开发相关者。cordis 4.1.0 / 4.2.0-alpha.1 的 API 事实（`Fiber.update()` 返回 `Awaitable<void>`、`LoggerLevel` 数值、`internal/update` 签名）已在 alpha.4 源码复核，继续有效。
+
+### 变更
+
+- **工具根注册表（alpha.3）**：`dsh-tool-executor-*` / `setExecutor` / `ToolExecutor` 删除，改 `ctx.tools.setRoot(ToolRegistry)`；`NativeToolRegistry` / `PtcToolRegistry`（`mountRoot()`）为随附根；行 `tool-registry-native` / `tool-registry-ptc`。删除 `register(tool,{when})` / `resolve()` / `executable()` / `definitions()` / `schemas()` / `ResolvedToolSet` / `ToolActivation*` / `/run-code` / `createRunCodeTool()` / `RunCodeConfig` / `TOOL_ACTIVATION_FAILED`；错误码 `TOOL_EXECUTOR_UNAVAILABLE` → `TOOL_REGISTRY_UNAVAILABLE`。工具说明由每-Agent 注册表（`AgentToolRegistry.set(agent, names)`）与工具 `guidance` 承担。`ToolExecutionInput.parent` 改对象形 `ToolCallParent { token, environment }`。详见 `03c-tools-pipeline.md` §7/§9。
+- **Session 数据层拆分（alpha.3）**：`dsh-session` 不再是插件（仅接口与类型），`dsh-session-store` 提供 `ctx.sessions`，新增 `dsh-session-data`（抽象 `ctx.sessionData`）与 `dsh-session-data-persisted` 提供方。`Session.create` / `fromRestore` / `SessionStore.create/prepare/fork` 旧重载删除；改先建可写 Session data（`ctx.sessionData.create/open`、`readonlyView().fork`、`ctx.sessions.prepare(data, …)` + `flush` + `enter`/`announce`）。空 seed 不再写 `session/end-seed`。
+- **Cordis 事件语义（cordis 4.2.0-alpha.2）**：`ctx.emit()` 跑完所有监听器再抛单个 `AggregateError`（同步错误收集），返回的 promise 拒绝改走该监听器 logger 的 error 级记录；任一分发模式跳过分发中途已注销的监听器，`waterfall` 对已移除监听器调 `next`。详见 `06b-events.md` §6。
+- **LLM（alpha.2/alpha.3）**：无效工具参数改报 `INVALID_TOOL_ARGUMENTS`（默认重试）；pi-ai 升 1.8.0（删 310 模型 ID、部分容量下调、Qwen Token Plan 端点迁移）；请求默认：非 OpenAI `system` 角色、无工具时省略 `tools`、Anthropic message threads 机器人、HTTP 413 → `CONTEXT_WINDOW_EXCEEDED`，新增 `compat` 开关。详见 `05b-llm-errors.md` §6/§8。
+- **PTC 状态丢失（alpha.3）**：保留状态的自定义 provider 须在环境永久不可用时调基类 `reportStateLoss(owner)` 发 `ptc-runtime/state-lost`，注册表据此向模型补提醒；`release()` 成功不再自动补。详见 `03d-ptc-runtime.md` §1。
+- **配置与打包（alpha.2）**：`tool-fs.applyPatch` 未设置时跟随 `edit`；bundle 插入行按 bundle 自身依赖解析包（profile 安装副本不再顶替）；`dsh-tool-office` 改名 `dsh-tool-document`（`document_*` 工具）；`workspace-changes.timeoutMs` 默认 30000 → 3000；SQLite 一行一事件（删 `frameEvents`，schema 升 3，`recovery`，30 天冷归档）。
+- **inspect 提供方（alpha.2）**：`@deepseek-ai/dsh-tool-cordis/host` 入口删除，Host 提供方改由 `@deepseek-ai/dsh-cordis-host-runner` 注册；SDK profile 随之新增 `cordis_inspect`（删 `tool-cordis` 行可关工具，删 `cordis-host-runner` 行才关注册表）。
+- **会话与时序（alpha.2）**：time-context 记录加 `<system-reminder>` 帧（读 `source.sections[0].text`）；自定义 headless profile 按 ID 续会话需挂 agent preset registry；`feedback/committed` 与冷读写删除，feedback 操作须解析到活 Session（alpha.3）。
+- **Host/环境（alpha.3，细节仅边界摘要）**：`models` / `desktopFiles` Remote 命名空间迁移、`nativeOpen` 归属迁移；environment 协议改 `{major:1, minor:0}` 与 `daemon-1.js` 路径。
+
+### 元数据
+
+- `VERSION` / `metadata.version` / `CHANGELOG` 同步到 **0.11.0**；`metadata.sdk-baseline` → **0.2.3-alpha.4**；README 徽章与基线链接同步。
+
 ## [0.10.0] - 2026-11-26
 
 SDK 基线由 `dsh-v0.2.2-rc.3` 升到 `dsh-v0.2.3-alpha.2`（cordis 4.1.0 → 4.2.0-alpha.1），逐篇消化上游 rc.3 → rc.4 → rc.5 → 0.2.3-alpha.1 → alpha.2 的 40 篇升级指南中 31 篇插件开发相关变更。cordis 4.1.0 的三项 API 事实（`Fiber.update()` 返回 `Awaitable<void>`、`LoggerLevel` 数值、`internal/update` 签名）已在新版源码复核，继续有效。

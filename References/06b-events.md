@@ -1,6 +1,6 @@
 # 06b · 事件系统与常用事件
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
 
 本文覆盖 Cordis 事件系统（§6）与 Harness 常用事件速览、版本变动（§7）。服务与依赖见 06-services.md。
 
@@ -10,7 +10,7 @@
 
 | 模式 | 调用 | 语义 |
 |---|---|---|
-| emit | `ctx.emit(name, ...args)` | 同步广播；不等待、忽略返回值 |
+| emit | `ctx.emit(name, ...args)` | 同步跑完所有监听器；同步抛错收集后抛单个 `AggregateError`，返回的 promise 拒绝改走该监听器 logger（见下） |
 | parallel | `await ctx.parallel(name, ...args)` | 所有监听器并发运行并等待（返回 `Promise<void>`） |
 | serial | `await ctx.serial(name, ...args)` | 按注册顺序 await；首个非 null/false/undefined 返回值胜出并终止后续 |
 | bail | `ctx.bail(name, ...args)` | serial 的**同步**版，返回首个 bail 值（同步返回值，不是 promise） |
@@ -77,8 +77,9 @@ declare module '@deepseek-ai/cordis' {
 ### 事件生产方契约（自己发事件时）
 
 - 新增事件用 `namespace/action` 命名（如 `agent/step`、`tools/result`、`session/event`），并在声明处标 `@mode`；只按声明的模式分发（类型系统强制方法名）。
-- **隔离监听器异常（Harness 约定，不是 Cordis 框架保证）**：Cordis 的 `emit` 同步传播（一个监听器抛错会中断分发、饿死后续监听器），`parallel` 会以 `AggregateError` reject。自己发事件时请照 Harness 的做法实现：用 try/catch 包裹分发循环并记录日志。
-- payload 视为只读：观察型事件不要把可变内部状态直接交出去；需要持久化/跨进程的 payload 必须可无损 JSON 序列化。`emit` / `bail` 是同步的，不要在其中做异步工作（返回的 promise 被忽略，异常也不会被合理捕获）。
+- **错误隔离（cordis 4.2.0-alpha.2 起）**：`ctx.emit()` 跑完所有监听器，把同步抛错按序收成单个 `AggregateError`（`.errors` 为抛出值）；监听器返回的 promise 拒绝经其 logger 以 error 记录，不抛分发。`parallel` 同语义。捕获监听器错误改抓 `AggregateError` 遍历 `.errors`；无「首错即停」替代（`serial` 还 await 且遇 bail 停）。
+- **中途注销不运行（cordis 4.2.0-alpha.2 起）**：轮到前已注销（或 fiber 已卸）的监听器跳过，五种模式与 `dispatch()` 一致；`waterfall` 跳下一监听器、已移除者调 `next`；新增监听器等下一轮。
+- payload 视为只读：观察型事件不要把可变内部状态直接交出去；需要持久化/跨进程的 payload 必须可无损 JSON 序列化。`emit` / `bail` 是同步的，不要在其中做异步工作。
 
 ## 7. Harness 常用事件速览
 
@@ -126,6 +127,6 @@ declare module '@deepseek-ai/cordis' {
 - **`session/event` 新增事件类型 `team/mode`**（alpha.3）：Team 模式切换会写该类型的持久事件，读 `event.type` 做穷尽分支的消费方要补上它。
 - **Session 批量 append**（0.2.2-rc.3）：`Session.append()` 增加数组重载 `append([[type, data], ...])`（新类型 `SessionEventInput`）。批量提交**先提交整批再按序发布**，所以观察者看到的 `session.seq` / `session.surface` 已含完整批次，`session.currentBatchPublication` 标识当前投递成员。**包装或替换 `Session.append`（含测试替身）必须实现两个重载**，否则类型检查不过、运行时也可能只走单事件分支。
 - **`internal/update` 监听器签名收窄**（cordis 4.1.0）：由 `(config, noSave, next)` 改为 **`(config, next)`**——`noSave` 仍是 `Fiber.update()` 的第二个实参，但不再传给监听器。
-- **Session 写入时序收紧**（rc.2）：`Session.append()` / `appendPluginRecord()` 在实例进入 `SessionStore` 且 `session/created` 同步派发完成**之前**、以及离开之后**拒绝写入**。所有权自 `prepare()` / `enter()` 起算；`session/created` 派发期间 `ctx.agents.get(session.id)` 返回 `undefined`。**把写操作与 Agent 相关工作移出 `session/created` 监听器**，改到 setup 阶段或 `agent/created`。自建 Session 用 **`ctx.sessions.create()`**，不要在 `session/created` 监听器里手工构造或写入。
+- **Session 写入时序收紧**（rc.2）：`Session.append()` / `appendPluginRecord()` 在实例进入 `SessionStore` 且 `session/created` 同步派发完成**之前**、以及离开之后**拒绝写入**。所有权自 `prepare()` / `enter()` 起算；`session/created` 派发期间 `ctx.agents.get(session.id)` 返回 `undefined`。**把写操作与 Agent 相关工作移出 `session/created` 监听器**，改到 setup 阶段或 `agent/created`。自建 Session 走 `ctx.sessionData.create/open` + `ctx.sessions.prepare(data, …)` + `flush`/`enter`/`announce`（见 `08b` 迁移行），不要在 `session/created` 监听器里手工构造或写入。
 
 > 本主题的官方文档链接见 `06-services.md` 末尾。

@@ -1,6 +1,6 @@
 # 11 · 扩展模式（Extension Cookbook）
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
 
 > 精简提炼自 reference/cookbook/extension-cookbook 与 reference/subsystems/conversation。
 > 代码片段省略 import 与辅助实现，不可直接复制运行——它们是模式参考。
@@ -102,7 +102,7 @@ export function apply(ctx: Context) {
 | 上下文压缩 | `ctx.compaction` seam + `dsh-compaction-basic`（压力检查在 `agent/pre-step`，溢出恢复在 `agent/request-error`） |
 | 系统提示词可配置性 | `ctx.systemPrompt.section()`（排序 + 作用域局部覆盖） |
 | 内置工具 | `ctx.tools.register()`；schema 自动流入组装 |
-| 按上下文条件提供工具 | `ctx.tools.register(def, { when })`（**0.2.1-rc.2 起**）——这是工具声明的唯一入口 |
+| 按上下文条件提供工具 | `AgentToolRegistry.set(agent, names)`（提供方包持有、经 `ctx.tools.include` 纳入）——0.2.3-alpha.3 起替代已删 `when` |
 | ToolSearch/渐进式披露 | 可见集变化时替换作用域化的 `ctx.tools.restrict()` 注册 |
 | 工具截止时间/重试/指标 | `tools/execute` 环绕分发 |
 | 最终工具结果指标/审计 | `tools/result` 观测不可变权威结果 |
@@ -122,7 +122,7 @@ export function apply(ctx: Context) {
 
 `system-prompt/assemble` 是专家协作式的整体装配变换：**返回的装配结果具有权威性**，监听器作者有责任保留活跃的 PTC mode 与结构化输出协议的贡献。需要展示/查找/执行对齐的工具过滤，优先用 `ctx.tools.restrict()`。
 
-> ⚠️ **0.2.1-rc.2 起该 waterfall 不再携带工具数组**：输入是 sections / contexts / variables（`PromptPresentation`），返回的 `tools` 字段被**忽略**；读 `assembly.tools` 得到 `undefined` 并在运行时失败。**想在装配时增删工具声明，改用注册项的 `when` 条件**（`ctx.tools.register(def, { when })`）；想在提示词里描述本步可用的工具，用 section 回调并把 `context.toolSet` 传给 `ctx.tools.get()` / `ctx.tools.schemas()`。
+> ⚠️ **0.2.1-rc.2 起该 waterfall 不再携带工具数组**：输入是 sections / contexts / variables（`PromptPresentation`），返回的 `tools` 字段被**忽略**；读 `assembly.tools` 得到 `undefined` 并在运行时失败。**想在装配时增删工具声明，改用每-Agent 注册表**（`AgentToolRegistry.set(agent, names)`，见 `03c` §7）；想在提示词里描述本步可用的工具，用 section 回调 / 工具 `guidance`，并用 `ctx.tools.get(name, scope)` / `getAll(scope)` 查条目。
 
 ### 0.2.2-rc.5 起：system 消息改为「段更新」
 

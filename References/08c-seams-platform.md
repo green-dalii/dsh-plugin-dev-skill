@@ -1,6 +1,6 @@
 # 08c · 能力 Seam 目录（二）：平台、UI 与演进
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
 
 > 本篇承接 `08-capability-layering.md` 的 `## 5.` 能力 Seam 目录，是其中的后半张表（平台、UI 与演进部分）及版本结构变化小节。
 > 本表前半部分（核心服务）见 `08b-seams-core.md`；分层设计概念与设计要点见 `08-capability-layering.md`。
@@ -57,7 +57,7 @@
 >
 > 完整列表（含每个 seam 的 Definition 包、全部 Provider 与直接消费方）以官方 capability-seams 页面为准；开发时以各服务 TypeScript 接口和子系统页面的 `cordis-surface` 区块为权威，不要维护静态清单。
 
-### `0.2.3-alpha.2` 迁移行（平台 seam）
+### `0.2.3-alpha.2` 迁移行（平台 seam，历史）
 
 | 旧 | 新 |
 |---|---|

@@ -2,7 +2,7 @@
 
 > 本文件是错误自查清单的第 2/3 部分：**带版本标记的破坏性变更（至 0.2.2-rc.3）**——每条都写着「从哪个版本起变了」。
 > 与版本无关的通用设计错误见 `12-mistakes.md`；**rc.4 ~ 0.2.3-alpha.2 的变更见 `12c-migration-errors.md`**；升级指南原文索引与陷阱见 `13-upgrade-guides.md`。
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.2**（cordis **4.2.0-alpha.1**）。下表覆盖 0.2.0 ~ 0.2.2-rc.3；后续基线逐条复核后追加到 12c。
+> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。下表覆盖 0.2.0 ~ 0.2.2-rc.3；后续基线逐条复核后追加到 12c。
 
 | 错误 | 修正 |
 |---|---|
@@ -21,7 +21,7 @@
 | **`when` 条件抛错** | 整轮以 `TOOL_ACTIVATION_FAILED` 结束；条件应返回布尔而不是抛异常 |
 | **监听 `agent/request` 事件** | 0.2.1-rc.1 起该事件**不再公开**（降级为未声明事件）；改用 `agent/request-error` 或 `llm/stream` |
 | **`ctx.sessionProjections.register(def)` 不 await** | 0.2.1-rc.2 起返回的是 **thenable 的 `Promise<ProjectionHandle<S>>`**（不是原生 Promise，`instanceof Promise` 为 `false`）；必须 await 并持有 handle，状态读取用 `handle.stateOf(session)`；`stateOf(session, key)` 已废弃 |
-| **在 `session/created` 监听器里写 Session 或做 Agent 相关工作** | 0.2.1-rc.2 起 `Session.append()` 在实例进入 `SessionStore` 且 `session/created` 同步派发完成前**拒绝写入**；且该期间 `ctx.agents.get(session.id)` 返回 `undefined`。把写操作移到 setup 或 `agent/created`；自建 Session 用 `ctx.sessions.create()` |
+| **在 `session/created` 监听器里写 Session 或做 Agent 相关工作** | 0.2.1-rc.2 起 `Session.append()` 在实例进入 `SessionStore` 且 `session/created` 同步派发完成前**拒绝写入**；且该期间 `ctx.agents.get(session.id)` 返回 `undefined`。把写操作移到 setup 或 `agent/created`；0.2.3-alpha.3 起自建 Session 先建 Session data 再 `prepare`（见 `12c`） |
 | **构造辅助 LLM 请求时用未声明的 `purpose`** | 0.2.2-alpha.2 起 `purpose` 由可声明合并的 `LlmRequestPurposeMap` 派生；未声明的 purpose **类型检查不过**。加载生产方声明包，或 `declare module '@deepseek-ai/dsh-llm/types'` 扩充 |
 | **手写 `PtcRuntime.programFormat` 联合类型** | 0.2.1-rc.2 起该类型扩展出 `'script'`；从 `@deepseek-ai/dsh-ptc-runtime` 导入 `PtcProgramFormat`，别手写 |
 | **用 `programFormat === 'repl'` 判断是否保留内存** | 0.2.1-rc.2 起改用 `runtime.retainsState`（基类返回 `false`）；保留内存的自定义 provider 必须覆写它并继续实现 `release(owner)` |
