@@ -1,6 +1,6 @@
 # 02 · 插件基础：形态、生命周期、effect 与 HMR
 
-> 精简提炼自 develop/basic/（第一个插件）、develop/framework/（插件与生命周期）、cordis-tutorial 第 1、2 章。API 签名以本地 `@deepseek-ai/cordis` **4.2.0-alpha.3** + **`@deepseek-ai/*` 0.2.3-alpha.4** 为准。基线变更与逐版本差异见 `References/00-INDEX.md` 与 SKILL.md §1；打包与安装见 `07-publish.md` / `07b-publish-advanced.md` §8；错误表见 `12-mistakes.md` / `12b-migration-errors.md`。
+> 精简提炼自 develop/basic/（第一个插件）、develop/framework/（插件与生命周期）、cordis-tutorial 第 1、2 章。API 签名以本地 `@deepseek-ai/cordis` **4.2.0** + **`@deepseek-ai/*` 0.3.0-rc.2** 为准。基线变更与逐版本差异见 `References/00-INDEX.md` 与 SKILL.md §1；打包与安装见 `07-publish.md` / `07b-publish-advanced.md` §8；错误表见 `12-mistakes.md` / `12b-migration-errors.md`。
 
 ## 1. 插件是什么
 
@@ -27,7 +27,7 @@ export function apply(ctx: Context) {
 | `@deepseek-ai/schemastery` | 配置 schema 校验（Standard Schema 实现），`Config` 用它构建 |
 | `@deepseek-ai/dsh-tools` | `defineTool` 与工具注册表服务（`ctx.tools`） |
 | `@deepseek-ai/dsh-llm` | `LlmAdapter`、`StreamChunk`、`GenerateOptions`、`ToolCallId`（旧名 `CallId` 已不再导出） |
-| 各能力 seam 包 | `dsh-shell` / `dsh-session` / `dsh-agent` / `dsh-system-prompt` / `dsh-fs` / `dsh-jobs` / `dsh-credentials` 等；完整清单见 `08b-seams-core.md` 与 `08c-seams-platform.md` |
+| 各能力 seam 包 | `dsh-shell` / `dsh-session` / `dsh-agent` / `dsh-system-prompt` / `dsh-fs` / `dsh-jobs` / `dsh-credentials` 等；完整清单见 `08b-seams-core.md` 与 `08c-seams-platform.md`。**0.3.0 起创建 Agent 走 `ctx.agents`**（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂——见 `02b-agent-lifecycle.md` |
 
 ## 2. 三种插件形态
 

@@ -80,7 +80,7 @@ C=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
 [ "$V" = "$M" ] && [ "$V" = "$C" ] && echo "✓ version $V consistent" || echo "✗ mismatch: $V / $M / $C"
 ```
 
-注意：官方文档站发布 `develop/**`、`guide/**` 与 `reference/**`（`architecture` 已在 `/reference/` 发布、`lsp`/`slots`/`skills`/`scope`/`commands`/`ptc-runtime` 等子系统页也已发布）；仅 `glossary`、`event-producer-consumer`、`defensive-patterns` 与 0.2.0 新增的多数 `subsystems/*`（`deliverables`、`mcp`、`ssh`、`browser-use`、`computer-use`、`otel`、`product-telemetry`、`boot`、`voice-input`、`office-kit` 等；`office-to-pdf` 已于 0.2.2-alpha.3 改名为 `office-kit`）**仅存在于仓库**，引用时应给出 GitHub 源码链接。
+注意：官方文档站发布 `develop/**`、`guide/**` 与 `reference/**`（`architecture` 已在 `/reference/` 发布、`lsp`/`slots`/`skills`/`scope`/`commands`/`ptc-runtime` 等子系统页也已发布）；仅 `glossary`、`defensive-patterns` 与 0.2.0 新增的多数 `subsystems/*`（`deliverables`、`mcp`、`ssh`、`browser-use`、`computer-use`、`otel`、`product-telemetry`、`boot`、`voice-input`、`office-kit` 等；`office-to-pdf` 已于 0.2.2-alpha.3 改名为 `office-kit`）**仅存在于仓库**，引用时应给出 GitHub 源码链接。**事件矩阵**不再有独立页面：上游 2026-12-13 退役了 `docs/event-producer-consumer*.md`，事件声明改为生成进各子系统页面的 `cordis-surface` 区块。
 
 验证通过后，在 PR 描述中说明验证结果。
 

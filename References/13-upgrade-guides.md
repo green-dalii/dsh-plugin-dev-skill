@@ -1,54 +1,66 @@
 # 13 · 升级指南索引、官方链接与 dsh-doc 分工
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 > 本文件收录三类「本技能之外」的信息：① 上游升级指南原文在哪、哪些篇与本技能相关；② 官方文档入口；
 > ③ 上游内置 skill **`dsh-doc`** 与本技能的分工（**重要：两者并存，不是替代关系**）。
-> 哪些版本改了什么，见 `12b-migration-errors.md` 与各篇 References；本文件只负责「去哪读原文」。
+> 哪些版本改了什么，见 `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` 与各篇 References；本文件只负责「去哪读原文」。
 
 ## 0. 官方文档入口
 
 - 开发者第一步：https://deepseek-harness.github.io/deepseek-harness/develop/basic/ （中文）/ `/en/develop/basic/`（英文）
 - 服务与 seam 全局视图：https://deepseek-harness.github.io/deepseek-harness/reference/capability-seams
-- 文档站只发布 `develop/**`、`guide/**`、`reference/**` 与部分 `reference/subsystems/*`（已确认有 `ptc-runtime`、`schedule`、`approval` 等）；`glossary`、`event-producer-consumer`、`defensive-patterns` 以及多数 `subsystems/**` 页面**只在 GitHub 仓库里**，本目录各篇已在相应位置给出仓库链接。
+- 文档站只发布 `develop/**`、`guide/**`、`reference/**` 与部分 `reference/subsystems/*`；`glossary`、`defensive-patterns` 以及多数 `subsystems/**` 页面**只在 GitHub 仓库里**，本目录各篇已在相应位置给出仓库链接。**事件矩阵**原在 `docs/event-producer-consumer*.md`，上游已于 2026-12-13 退役该生成清单，改为把事件声明**生成进各子系统页面的 `cordis-surface` 区块**（查 `reference/cordis-api/events` 与各子系统页）。
 
 ## 1. 上游升级指南
 
-> **不要依赖篇数**：`docs/upgrade-guide/v<T>/` 的篇数在补丁版本之间会变（guide 目录按「离开的版本」命名，`vT/` 描述的是从 vT 升到下一个版本）。**以遍历目录得到的实际篇目为准**，本文件只给稳定的篇名线索。
+> **不要依赖篇数**：`docs/upgrade-guide/v<T>/` 的篇数在补丁版本之间会变（目录按「离开的版本」命名，`vT/` 描述的是从 vT 升到下一个版本）。**以遍历目录得到的实际篇目为准**，本文件只给稳定的篇名线索。
 
-### 0.2.0-rc.2
-0.2.0-rc.2 升级指南（含 `remove-runtime-invariants`、`subpath-plugin-display-manifest`、`schedule-bundle-retired`、`account-sign-in-errors`）：仓库内 `docs/upgrade-guide/v0.2.0-rc.2/`（文档站尚未发布索引页）。
+### 0.2.0-rc.2 ~ 0.2.1-alpha.4
 
-### 0.2.1-alpha.2 ~ alpha.4
-0.2.1-alpha.2 ~ alpha.4 升级指南（推荐关注的与插件开发相关的：`plugin-engines-dsh` / `plugin-install-over-installed` / `sdk-minimal-image-compaction` / `stored-credentials-precedence` / `pi-ai-model-discovery`；其余如 Azure route、DeepSeek 账户、Desktop 快捷键、AccountBonusNotification 不影响插件开发）：https://github.com/deepseek-ai/deepseek-harness/tree/master/docs/upgrade-guide （按子目录 `v0.2.1-alpha.{2,3,4}/<name>/guide.md` 打开）。关键改动已经并入 `12b-migration-errors.md` 与对应 References 篇目。
+`docs/upgrade-guide/v0.2.0-rc.2/`（含 `remove-runtime-invariants`、`subpath-plugin-display-manifest`、`schedule-bundle-retired`、`account-sign-in-errors`）与 `v0.2.1-alpha.{2,3,4}/`（插件相关：`plugin-engines-dsh` / `plugin-install-over-installed` / `sdk-minimal-image-compaction` / `stored-credentials-precedence` / `pi-ai-model-discovery`）：https://github.com/deepseek-ai/deepseek-harness/tree/master/docs/upgrade-guide 。其余如 Azure route、DeepSeek 账户、Desktop 快捷键不影响插件开发。
 
 ### 0.2.1-rc.1 ~ 0.2.2-alpha.2
-**0.2.1-rc.1 ~ 0.2.2-alpha.2 升级指南**：同在 `docs/upgrade-guide/` 下（`v0.2.1-rc.{1,2,3,4}/` 与 `v0.2.2-alpha.2/`）。插件相关篇名（以目录为准）：`conditional-tools` / `tool-executor-plugins` / `session-projection-handles` / `session-store-writes` / `attachment-read-access` / `llm-request-purpose-declarations` / `ptc-script-format` / `ptc-caller-cancellation` / `web-fetch-private-destinations` / `independent-session-forks` 等，已并入 `12b` 与 `03c`/`05b`/`06b`/`07*`。
+
+同在 `docs/upgrade-guide/` 下（`v0.2.1-rc.{1,2,3,4}/` 与 `v0.2.2-alpha.2/`）。插件相关篇名（以目录为准）：`conditional-tools` / `tool-executor-plugins` / `session-projection-handles` / `session-store-writes` / `attachment-read-access` / `llm-request-purpose-declarations` / `ptc-script-format` / `ptc-caller-cancellation` / `web-fetch-private-destinations` / `independent-session-forks` 等，已并入 `12b` 与 `03c`/`05b`/`06b`/`07*`。
 
 ### 0.2.2-alpha.3 ~ 0.2.2-rc.3（0.9.x 旧基线）
-**0.2.2-alpha.3 ~ 0.2.2-rc.3 升级指南（0.9.x 旧基线的主要来源）**：按 `docs/upgrade-guide/v0.2.2-alpha.3/` 与 `v0.2.2-rc.1/` 打开。插件相关 9 篇：`office-kit-package` / `subagent-names` / `attachment-error-codes` / `plugin-update-method` / `session-append-overloads` / `terminal-backend-cleanup-error` / `runtime-context-reminders` / `web-search-billing` / `dsh-doc-skill`。其余（`cua-*`、`forge-*`、`account-*` 等）属 UI/CUA/账户宿主侧，未进正文。
 
-### 0.2.2-rc.4 ~ 0.2.3-alpha.2
-**升级指南**：按 `docs/upgrade-guide/v0.2.2-rc.3/`、`v0.2.2-rc.4/`、`v0.2.2-rc.5/`、`v0.2.3-alpha.1/` 打开（目录按「离开的版本」命名；alpha.2 标签无独立目录）。共 **40 篇**，其中 **31 篇与插件开发相关**：
+按 `docs/upgrade-guide/v0.2.2-alpha.3/` 与 `v0.2.2-rc.1/` 打开。插件相关 9 篇：`office-kit-package` / `subagent-names` / `attachment-error-codes` / `plugin-update-method` / `session-append-overloads` / `terminal-backend-cleanup-error` / `runtime-context-reminders` / `web-search-billing` / `dsh-doc-skill`。其余（`cua-*`、`forge-*`、`account-*`）属 UI/CUA/账户宿主侧，未进正文。
+
+### 0.2.2-rc.4 ~ 0.2.3-alpha.3
 
 - **rc.3 目录（22 篇，16 篇相关）**：`cordis-inspect-tool` / `cordis-loader-entry-validation` / `action-card-blocks` / `create-worktree-tool-merged` / `working-directory-tool-removed` / `deepseek-request-auth` / `deepseek-file-policy` / `deepseek-refusal-code` / `profile-context-overlay-paths` / `ptc-mcp-image-values` / `ptc-output-limit` / `ptc-tool-result-inspection` / `session-fork-source` / `subagent-initial-task-source` / `subagent-model-selection-live-setting` / `upstream-skills-base-row`。
-- **rc.4 目录（3 篇，全相关）**：`web-search-deepseek-model-default` / `workspace-write-boundary-follows-root` / `forge-rate-limited-failure`（仅边界摘要）。
-- **rc.5 目录（14 篇，11 篇相关）**：`compaction-summary-preview` / `independent-action-cards` / `list-agents-capacity` / `office-single-skill` / `personalized-recommendations-bundle-retired` / `pi-image-resize-defaults` / `ptc-default-scoped-repl` / `sdk-prompt-time-zone` / `session-query-inspect-session-removed` / `system-prompt-integrations` / `archive-worktrees-without-sandbox-policy`。CUA 三篇（`cua-activity-helper` / `cua-held-inputs` / `cua-system-input`）属宿主内部。
-- **0.2.3-alpha.1 目录（1 篇）**：`node-24-22-3`。
+- **rc.4（3 篇，全相关）**：`web-search-deepseek-model-default` / `workspace-write-boundary-follows-root` / `forge-rate-limited-failure`（仅边界摘要）。
+- **rc.5（14 篇，11 篇相关）**：`compaction-summary-preview` / `independent-action-cards` / `list-agents-capacity` / `office-single-skill` / `personalized-recommendations-bundle-retired` / `pi-image-resize-defaults` / `ptc-default-scoped-repl` / `sdk-prompt-time-zone` / `session-query-inspect-session-removed` / `system-prompt-integrations` / `archive-worktrees-without-sandbox-policy`。CUA 三篇属宿主内部。
+- **0.2.3-alpha.1（1 篇）**：`node-24-22-3`。
 
-关键改动已并入 `12c-migration-errors.md` 与 `03d` / `04` / `05*` / `07b` / `08*` / `11` / `14` 等篇目。Client/Web UI 的 `client-hmr-plugin-events-stream` / `session-panel-entries` / `session-retain-conversation-facet` / `settings-section-plugins-page` 按设计决策保持 SKIP。
+Client/Web UI 的 `client-hmr-plugin-events-stream` / `session-panel-entries` / `session-retain-conversation-facet` / `settings-section-plugins-page` 按设计决策保持 SKIP。
 
-### 0.2.3-alpha.2 目录（30 篇，alpha.2 标签无此目录，后补）与 0.2.3-alpha.3（当前基线）
+### 0.2.3-alpha.2（30 篇）/ alpha.3（24 篇）/ alpha.4（22 篇，后补）
 
-目录仍按「离开的版本」命名，在 `dsh-v0.2.3-alpha.4` 标签下以 `v0.2.3-alpha.2/`（30 篇）与 `v0.2.3-alpha.3/`（24 篇）打开。**alpha.2 补漏（已进正文）**：`tool-registry-roots`（executor→根注册表）/ `apply-patch-default-on` / `bundle-row-package-selection` / `cordis-inspect-providers-host-runner` / `sdk-cordis-inspect` / `invalid-tool-arguments-code` / `office-tools-renamed-document` / `sqlite-event-rows` / `time-context-reminder` / `workspace-changes-timeout` / `headless-session-preset`。**alpha.3 新增（已进正文）**：`session-store-package` / `session-data-package` / `session-construction-data` / `session-empty-seed` / `tool-call-parent` / `cordis-emit-error-isolation` / `cordis-listener-removal-snapshot` / `ptc-state-loss` / `pi-ai-model-catalog` / `pi-ai-request-defaults` / `message-feedback-live-sessions`。Client/UI 类（`react-19-*` / `*-standard-prop*` / `factory-content-roots` / `list-item-roots` / `hoc-slot-children-outlet` / `slot-class-name-props` / `conversation-focus-kinds` / `client-packages-dynamic-plugins` / `general-settings-group-slots` / `session-panel-indicators` / `chat-node-presentation-hook` / `session-panel-indicator-removed` 等）与 CUA/Desktop/Forge 宿主侧篇目只进 `14` 边界摘要。关键改动已并入 `12c` 与 `03c`/`03d`/`05*`/`06b`/`07*`/`08b` 等篇目。
+**alpha.2 目录在 `dsh-v0.2.3-alpha.4` 标签下才出现**，alpha.3 目录同理。**alpha.4 目录到 `dsh-v0.3.0-rc.2` 标签才出现**——目录名按「离开的版本」命名，所以它的内容其实是 **0.3.0-alpha.1 那一版发布的改动**。
+
+- **alpha.2 补漏（已进正文）**：`tool-registry-roots` / `apply-patch-default-on` / `bundle-row-package-selection` / `cordis-inspect-providers-host-runner` / `sdk-cordis-inspect` / `invalid-tool-arguments-code` / `office-tools-renamed-document` / `sqlite-event-rows` / `time-context-reminder` / `workspace-changes-timeout` / `headless-session-preset`。
+- **alpha.3 新增（已进正文）**：`session-store-package` / `session-data-package` / `session-construction-data` / `session-empty-seed` / `tool-call-parent` / `cordis-emit-error-isolation` / `cordis-listener-removal-snapshot` / `ptc-state-loss` / `pi-ai-model-catalog` / `pi-ai-request-defaults` / `message-feedback-live-sessions`。
+- **alpha.4 新增（22 篇，已进正文 16 篇）**：`agent-creation-registry` / `declarative-agent-config` / `session-data-service-binding` / `session-state-map` / `session-projection-publication` / `session-projection-stopped-units` / `projection-cache-cached-snapshot-options` / `unrecorded-session-preset` / `subagent-continuable-provider` / `ptc-bootstrap-protocol` / `pi-ai-1-9-model-catalog` / `working-directory-context-plugin` / `exec-host-rename` / `exec-host-ssh-bootstrap-settings` / `exec-host-ssh-node-runtime` / `deepseek-chat-import-bundle-retired`。
+- **SKIP（只进 `14` 边界摘要）**：`app-cast-frame-rate` / `cua-macos-window-watches` / `cua-windows-user-active` / `session-panel-activities-api` / `forge-viewer-list-queries` / `forge-tool-missing-failure`。
+
+### 0.3.0-alpha.1 / rc.1 / rc.2（当前基线）
+
+| 目录 | 篇数 | 篇名 |
+|---|---|---|
+| `v0.3.0-alpha.1/` | 1 | `client-ui-rewind-removed`（**SKIP**，只进 `14`） |
+| `v0.3.0-rc.1/` | 1 | `cua-bundle-retired`（bundle 退役，**已进正文** `07`/`07b`） |
+| `v0.3.0-rc.2/` | 1 | `cua-native-cleanup`（原生构建残留清理，**SKIP**） |
+
+对应 release notes：v0.3.0-alpha.1（移除 `agent-loop` 工厂方法与声明式 `agents` 配置、Session 投影状态拆入 SessionData、PTC 可禁用 Node API、pi-ai 升 1.9.0、SDK 新增 `sdk-preset` profile）、v0.3.0-rc.1（**汇总 rc.5 以来的主要变更**：MCP/CLI 连接器、插件市场支持 Git 仓库、会话状态面板、`/office` 技能统一、工作树体验、pi-ai 图片缩放）、v0.3.0-rc.2（Computer Use 改为内置插件设置、`cua-mcp` 官方模板）。
 
 ## 2. ⚠️ 陷阱：`master` 分支的指南超前于发布标签（历史教训）
 
-`master` 上后补的部分 rc.1/rc.2 篇目在 **rc.3 标签并不存在**、内容也未落到 rc.3 代码（逐条用源码验证：cordis 4.1.0 仍有 `ctx.root`；rc.3 仍有 experimental Python PTC；`PtcProgramFormat` 仍无 `scoped-repl`）。**所以 0.9.x 基线没有提前跟进它们。**
+`master` 上后补的篇目在**当时的**发布标签里并不存在、内容也未落到该标签的代码（逐条用源码验证过）。**所以 0.9.x 基线没有提前跟进它们。** 本次升基线到 `dsh-v0.3.0-rc.2` 后，PTC 相关已落地：`PtcProgramFormat` 含 `scoped-repl`、bootstrap 协议升 **6**、Node API 可禁用。
 
-本次升基线到 `dsh-v0.2.3-alpha.4` 后，PTC 相关已落地：`PtcProgramFormat` 现含 `scoped-repl`、bootstrap 协议升 5。来源是两个**不同**变更——`v0.2.2-rc.1/ptc-scoped-repl-default`（只翻 `persistent-in-memory` 条目的 `replScoped` 默认）与 `v0.2.2-rc.5/ptc-default-scoped-repl`（把默认 `executionMode` 翻成 `persistent-in-memory`），勿混为一谈。其余篇目是否已落地仍按下方方法逐条判断，**不要因为 master 上有 guide 就写进手册**。
-
-> 判断方法：拿不准某篇指南是否已落地时，**去 tag 对应的源码里 grep 该 API 是否存在**，而不是看 `master` 上有没有这篇 guide。
+> 判断方法：拿不准某篇指南是否已落地时，**去 tag 对应的源码里 grep 该 API 是否存在**，而不是看 `master` 上有没有这篇 guide。例：0.3.0-alpha.1 的指南说声明式 `agents:` 会让配置校验失败，但 rc.2 源码里该键是 `z.any()` 的 deprecated 忽略项——**以 rc.2 源码为准**。
 
 ## 3. 与上游内置 skill `dsh-doc` 的分工
 
@@ -65,7 +77,7 @@ DSH 自 0.2.2-rc.1 起把四个创作类 skill（含 `cordis-plugin-development`
 | 写 Web Client / UI 插件（slots、theme token、chat row、图标与详情页） | `dsh-doc`（本技能**明确不做 UI**） |
 | 连 MCP server、写 agent preset | `dsh-doc` |
 | 离线查 API 手册、要能直接照抄的 TS 模板 | **本技能** |
-| 想知道「从哪个版本起改了什么」的累积清单 | **本技能**（`12b-migration-errors.md`） |
+| 想知道「从哪个版本起改了什么」的累积清单 | **本技能**（`12b`/`12c`/`12d`） |
 | 在 Claude Code / Codex / Cursor 等**非 DSH 宿主**里改 DSH 插件 | **本技能**（`dsh-doc` 依赖装机路径与探针，换宿主不可用） |
 | 需要一份 seam 全景图 / capability 分层设计模式 | **本技能**（`08*`） |
 

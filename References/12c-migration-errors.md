@@ -1,8 +1,8 @@
 # 12c · 版本迁移错误（破坏性变更对照表：rc.4 ~ 0.2.3-alpha.4）
 
 > 本文件是错误自查清单的第 3/3 部分：**带版本标记的破坏性变更**——每条都写着「从哪个版本起变了」，细则见对应 References 篇目。
-> 0.2.0 ~ 0.2.2-rc.3 见 `12b-migration-errors.md`；通用设计错误见 `12-mistakes.md`；升级指南原文索引见 `13-upgrade-guides.md`。
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> 0.2.0 ~ 0.2.2-rc.3 见 `12b-migration-errors.md`；**0.3.0 大版本**见 `12d-migration-errors.md`；通用设计错误见 `12-mistakes.md`；升级指南原文索引见 `13-upgrade-guides.md`。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 | 错误 | 修正 |
 |---|---|
@@ -36,7 +36,7 @@
 
 | 仍调已删注册面 `register(tool,{when})` / `resolve()` / `executable()` / `definitions()` / `schemas()` | alpha.3 起**删除**；per-Agent 可见集用 `AgentToolRegistry.set(agent, names)`，整步捕获用 `ToolStep.capture(ctx.tools, agent)`；说明走 `guidance`。见 `03c` §7 |
 | 仍挂 `@deepseek-ai/dsh-tool-executor-*` / 调 `setExecutor()` / 实现 `ToolExecutor` | alpha.3 起删除；改根注册表 `dsh-tool-registry-native` / `-ptc`（行 `tool-registry-*`，字段不变），经 `ctx.tools.setRoot()` 选中，`execute()` 由 `ctx.tools.execute()` 调度。见 `03c` §9 |
-| 用 `exec.parent` 当 token 比较 / 作 map key / 传给嵌套调用 | alpha.3 起 `parent` 为对象 **`ToolCallParent { token, environment }`**；读 token 用 `exec.parent?.token`，构造嵌套调用传 `{ token: exec.token, environment: exec.environment }` |
+| 用 `exec.parent` 当 token 比较 / 作 map key / 传给嵌套调用 | alpha.3 起 `parent` 为对象 **`ToolCallParent { token, environment }`**（0.3.0 起字段改名 `host`）；读 token 用 `exec.parent?.token`，构造嵌套调用传 `{ token: exec.token, environment: exec.environment }` |
 | 组合行仍写 `@deepseek-ai/dsh-session` 或从其导入类值/已迁导出 | alpha.3 起 `dsh-session` 仅接口/类型（无插件、无默认导出）：行改名 `@deepseek-ai/dsh-session-store`（id `session` 保留）；类值（`Session.fromData` / `instanceof` / `ctx.plugin(SessionStore)`）与 `SessionPreparation*` / `appendPluginRecord` / `foldSurface` / `canonicalHeader` / `validateSessionLog` 等从 `dsh-session-store` 导入，类型留 `dsh-session` |
 | 直接 `Session.create` / `fromRestore` / `SessionStore.create/prepare/fork` 建会话 | alpha.3 起删除；先经 **`ctx.sessionData.create/open`** 建 data，再 `prepare`+`flush`+`enter`/`announce`；fork 用 `readonlyView().fork(childId, {at})`（`at` 必填）。见 `08b` 迁移行 |
 | 空 seed `[]` 期望 seq 0 有 `session/end-seed` | alpha.3 起空 seed 与省略 seed 相同（日志空、后续 seq 左移一位），权限预设按新会话记 `defaultPreset`；非空 seed / 恢复 / fork（`isSeeded`）仍写标记 |

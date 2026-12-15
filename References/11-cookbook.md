@@ -1,6 +1,6 @@
 # 11 · 扩展模式（Extension Cookbook）
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 > 精简提炼自 reference/cookbook/extension-cookbook 与 reference/subsystems/conversation。
 > 代码片段省略 import 与辅助实现，不可直接复制运行——它们是模式参考。
@@ -102,7 +102,10 @@ export function apply(ctx: Context) {
 | 上下文压缩 | `ctx.compaction` seam + `dsh-compaction-basic`（压力检查在 `agent/pre-step`，溢出恢复在 `agent/request-error`） |
 | 系统提示词可配置性 | `ctx.systemPrompt.section()`（排序 + 作用域局部覆盖） |
 | 内置工具 | `ctx.tools.register()`；schema 自动流入组装 |
-| 按上下文条件提供工具 | `AgentToolRegistry.set(agent, names)`（提供方包持有、经 `ctx.tools.include` 纳入）——0.2.3-alpha.3 起替代已删 `when` |
+| 按上下文条件提供工具 | `AgentToolRegistry.set(agent, names)`（提供方包持有、经 `ctx.tools.include` 纳入）——0.2.3-alpha.3 起替代已删 `when`；触发点含 `agent/created`、`agent-preset/selected`、状态变化与装载时补设 |
+| 创建 / 恢复 Agent | `ctx.agents.create()` / `resume()` / `createFromData()`（**0.3.0 起唯一入口**，`ctx.agentLoop` 工厂方法已私有化）——见 `02b` |
+| 注册 Session 派生状态 | `ctx.sessionData.register(def)` + `data.getState(key)` / `getStates(keys?)`（0.3.0 起状态注册搬进数据层）——见 `08d` |
+| 在另一台机器上跑工具 | `ctx.tools.setHosts(registry)` 选执行主机注册表；工具声明 `host: 'bound'`（0.3.0 起 `environment` 改名 `host`）——见 `03e` |
 | ToolSearch/渐进式披露 | 可见集变化时替换作用域化的 `ctx.tools.restrict()` 注册 |
 | 工具截止时间/重试/指标 | `tools/execute` 环绕分发 |
 | 最终工具结果指标/审计 | `tools/result` 观测不可变权威结果 |
@@ -114,7 +117,7 @@ export function apply(ctx: Context) {
 | skill | section + 工具注册；调用时 `inject()` 注入 skill 内容 |
 | 定时任务 | 插件注册面向模型的调度工具；定时器触发 → 空闲 `followup(…, {source:{kind:'cron'}})` / 忙碌 `inject()` |
 | UI（GUI/CLI） | 监听 `session/event`；输入 → `followup()` |
-| 遥测/可回放 trace | `session/event` → JSONL；回放 = `sessions.create(id, {seed})` |
+| 遥测/可回放 trace | `session/event` → JSONL；回放 = `ctx.sessionData.create(header, {seed})` + `ctx.sessions.prepare(data, {mode})` |
 | 模型适配器 | `registerAdapter` 注册 `LlmAdapter` 子类 |
 | 插件热重载 | 每个注册都是 `ctx.effect` → HMR 直接生效 |
 

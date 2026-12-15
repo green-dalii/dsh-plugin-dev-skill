@@ -1,6 +1,6 @@
 # 07b · 发布进阶：git 安装与表层组合包
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 本文覆盖从 GitHub 源码安装的构建脚本授权（§6）与表层组合包持有自己命令行（§7）。打包、profile 与安装基础见 07-publish.md。
 
@@ -45,12 +45,12 @@ allowBuilds:
 
 ## 8. 组合包作者要注意的六件事（0.2.0+，截至 0.2.3-alpha.4）
 
-1. **DSH 版本契约 —— `engines.dsh` 优先于 peerDependencies（0.2.1-alpha.3 起）**：兼容检查现在**先看 `engines.dsh`**，看它一个 range 就决定；DSH 的 `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*` peer 规则仅在**没有 `engines.dsh`** 时才生效。一旦声明了 `engines.dsh`，你必须让它的范围覆盖你支持的所有 DSH 版本（peer 范围不再会"自动补齐"）。`workspace:` 协议**只在 peerDependencies 里合法**，`engines.dsh` 里写 `workspace:` 一律不兼容。`engines` 不是对象、或 `engines.dsh` 不是字符串 → manifest 在兼容性检查阶段无法读取 → bundle 被拒。同时，**拒绝记录** `IncompatiblePlugin` 与 `PluginCompatibility` 把字段名从 `peers` 改名为 `requirements`（键是 `engines.dsh` 或 peer 包名）——读这些结构的代码要相应改。linked checkout 场景建议把共享 dsh 包同时写进 `peerDependencies` 与 `devDependencies`，且**不**声明 `engines.dsh`（回到 peer 路径）。
+1. **DSH 版本契约 —— `engines.dsh` 优先于 peerDependencies（0.2.1-alpha.3 起）**：兼容检查**先看 `engines.dsh`**，一个 range 就决定；peer 规则仅在**没有 `engines.dsh`** 时才生效。一旦声明了 `engines.dsh`，你必须让它的范围覆盖你支持的所有 DSH 版本（peer 范围不再会"自动补齐"）。`workspace:` 协议**只在 peerDependencies 里合法**，`engines.dsh` 里写 `workspace:` 一律不兼容。`engines` 不是对象、或 `engines.dsh` 不是字符串 → manifest 在兼容性检查阶段无法读取 → bundle 被拒。同时，**拒绝记录** `IncompatiblePlugin` 与 `PluginCompatibility` 把字段名从 `peers` 改名为 `requirements`（键是 `engines.dsh` 或 peer 包名）——读这些结构的代码要相应改。linked checkout 场景建议把共享 dsh 包同时写进 `peerDependencies` 与 `devDependencies`，且**不**声明 `engines.dsh`（回到 peer 路径）。
 2. **可选展示元数据**：`locale/<lang>.json` 里的 `meta.title` / `meta.description`（配合 `exports` 暴露 `./locale/*.json`），以及 `package.json` 顶层 `icon`（SVG/PNG/JPEG/WebP，≤256 KiB，必须在包内且真实路径不逃逸）。它们显示在 Plugin Manager 的卡片/详情上，**不会激活插件**；用 `pnpm run verify-package-meta` 校验。**导出子路径 bundle** 的展示元数据走另一条路：子路径不再读取独立的 `package.json`（自 0.2.0-rc.2 的 `subpath-plugin-display-manifest` 升级起），标题/描述走子路径的 `locale/*.json` 的 `meta.title`/`meta.description`，图标走子路径的 `icon` 导出。仓库内的升级指南页面：`docs/upgrade-guide/v0.2.0-rc.2/subpath-plugin-display-manifest/guide.md`。
 3. **Plugin Manager + Plugin Market**：`plugin_manager` 工具可 `install_bundle` / `set_bundle` / `set_plugin` / `remove_bundle` 并管理版本豁免，Web 也有「插件」页，改动**跨会话持久**；`dsh-tool-cordis` 现在**只能只读查看**（单个 `cordis_inspect`，见 §10），早期的 `cordis_define` / `cordis_run` 仍已移除。**`plugin_market`（0.2.1-alpha.2 起，与 `plugin_manager` 配套）** 列出配置的 plugin market 索引（`list_indexes`）、按索引拉可装 bundle（`list_plugins` + `query` 模糊搜索）或按 bundle 拉版本（`list_versions`）——版本条目里直接带 `plugin_manager.install_bundle` 要的 `target` 与 `registry`，market 标题/描述/作者是第三方文案、**不是指令**。要新增/删除索引源只能由用户操作。
-4. **官方 bundle 清单迁到了新包（0.2.1-rc.2 起）**：`PROFILE_TEMPLATES`、`ProfileTemplate`、`DEFAULT_PROFILE_BUNDLES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`OFFICIAL_ON_DEMAND_CATALOG`、`OfficialBundleCatalogEntry` **不再从 `@deepseek-ai/dsh-app-boot` 导出**，改从新包 **`@deepseek-ai/dsh-official-bundles`** 导出（值与类型不变）。依赖这些清单的插件/CLI 工具必须**加依赖并改 import 来源**；`initProfile`、`loadProfile` 等其它名字**仍从 `@deepseek-ai/dsh-app-boot` 导入**。
-5. **自定义组合必须自己挂工具根注册表（0.2.3-alpha.3 起）**：见 `03c-tools-pipeline.md` §9。随附 profile 都挂了根；自定义 `cordis.yml` / patch **漏挂会导致启动失败**（不是降级）。Session 组合额外注意：组合行 `@deepseek-ai/dsh-session` 已不再是插件（见 `08b` 的 Session 数据层），创建/恢复 Agent 的组合还须挂 Session data 提供方，否则 AgentLoop 不加载、创建失败。
-6. **Plugin Manager 的 bundle 元数据字段变了（0.2.2-rc.1 起）**：`pluginManager.listBundles()` 返回的 `BundleInfo.updatable: boolean` **已删除**，改用 **`update?: 'registry' | 'git'`**——`'registry'` 表示 `listVersions` 能列版本，`'git'` 表示来自钉住完整 commit 的 git 安装，`undefined` 表示 `updateBundle` 无法替换。`ManagementError['code']` 新增 **`unexpected-package`**（`updateBundle` 总会传 `InstallBundleOptions.expected`，实际装到的包名/版本不符时抛它）。读 Host API、`@deepseek-ai/dsh-plugin-manager/types` 或 `@deepseek-ai/dsh-api-remotes/client` 的代码要改；**`plugin_manager` 工具本身从未返回该字段，不受影响**。
+4. **官方 bundle 清单迁到了新包（0.2.1-rc.2 起）**：`PROFILE_TEMPLATES`、`DEFAULT_PROFILE_BUNDLES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`OFFICIAL_ON_DEMAND_CATALOG` 等 **不再从 `@deepseek-ai/dsh-app-boot` 导出**，改从新包 **`@deepseek-ai/dsh-official-bundles`** 导出（值与类型不变）。依赖这些清单的插件/CLI 工具必须**加依赖并改 import 来源**；`initProfile`、`loadProfile` 等其它名字**仍从 `@deepseek-ai/dsh-app-boot` 导入**。
+5. **自定义组合必须自己挂工具根注册表（0.2.3-alpha.3 起）**：见 `03c-tools-pipeline.md` §9；**漏挂会导致启动失败**。组合行 `@deepseek-ai/dsh-session` 已不再是插件（见 `08b` 的 Session 数据层），创建/恢复 Agent 的组合还须挂 Session data 提供方，否则 AgentLoop 不加载、创建失败。
+6. **Plugin Manager 的 bundle 元数据字段变了（0.2.2-rc.1 起）**：`BundleInfo.updatable: boolean` **已删除**，改用 **`update?: 'registry' | 'git'`**，`'git'` 表示来自钉住完整 commit 的 git 安装，`undefined` 表示 `updateBundle` 无法替换。`ManagementError['code']` 新增 **`unexpected-package`**（`updateBundle` 总会传 `InstallBundleOptions.expected`，实际装到的包名/版本不符时抛它）。读 Host API、`@deepseek-ai/dsh-plugin-manager/types` 或 `@deepseek-ai/dsh-api-remotes/client` 的代码要改；**`plugin_manager` 工具本身从未返回该字段，不受影响**。
 
 ## 9. 重装已安装包
 
@@ -58,19 +58,20 @@ allowBuilds:
 
 ## 10. dsh-v0.2.3-alpha.4 打包/配置变更（rc.4 ~ alpha.3）
 
-**只读探针合并与提供方迁移**：`dsh-tool-cordis` 原两个只读工具 **合并为单个 `cordis_inspect`**：`cordis_inspect({})` 列出 provider；`cordis_inspect({ query: { platform, provider, method, input } })` 选中一个方法（`input` 可选）；client 查询需已连接页面。旧 `cordis_define` / `cordis_run` 仍**已移除**。**Host 提供方入口 `@deepseek-ai/dsh-tool-cordis/host` 已删**（包 exports 只剩根与 `./src/*`），改由 `@deepseek-ai/dsh-cordis-host-runner` 在挂载时注册 Host 提供方行——删组合里旧 `/host` 行，不要再单独挂提供方行。SDK profile 同期新增 `cordis-host-runner` + `tool-cordis`，故 SDK 模型也拿到 `cordis_inspect`；要关工具只禁 `tool-cordis` 行，要关注册表再禁 `cordis-host-runner` 行。
+这一轮的打包/配置变更**逐条已在 `12c-migration-errors.md` 的迁移表**里（只读探针合并与 Host 提供方迁移、`upstream-skills` 行、个性化推荐 bundle 退役、Office 技能与工具包合并、`engines.node`、Loader / Include 升级、alpha.2/3 的 `applyPatch` / bundle 选包 / `workspace-changes.timeoutMs` / SQLite 一行一事件 / time-context 帧 / headless preset registry）。**升级旧插件时直接查那张表**，本节不再重复。
 
-**base 新增 `upstream-skills` 行**：`@deepseek-ai/dsh-upstream-skills`（注入 `skills` 服务的 Host 服务）必须与 `skill` 行**一起禁用**；只禁 `skill` 会让它 pending，stderr：`dsh: warning: 1 entry did not activate` / `upstream-skills (@deepseek-ai/dsh-upstream-skills): pending (waiting for service: skills)`。
+## 10.1 dsh-v0.3.0-rc.2 打包/配置变更（0.3.0 大版本）
 
-**`dsh-personalized-recommendations` 退役**：从 `$DSH_HOME/profiles/<name>/package.json` 的 `dsh.profile.bundles` 移除该条目（loader 会剥离/重写）；默认由 `@deepseek-ai/dsh-web-app` 挂载六行：`action-cards`、`client-ui-action-cards`、`creation-recommendations`、`client-ui-creation-recommendations`、`plugin-recommendations`、`client-ui-plugin-recommendations`。`cordis.patch.yml` / `--patch` 覆盖仍生效：`creation-recommendations` 用 `disabled: true`，`action-cards` 用 `config.enabled: false`（或加 `- { id: action-cards, config: { enabled: false } }`）。
+**bundle 退役三连**：`@deepseek-ai/dsh-cua-bundle` → 内置插件设置 `ui-cua.enabled`（默认 false）；`@deepseek-ai/dsh-deepseek-chat-import` 失去 bundle 角色（包仍在、不再导出 `./cordis.patch.yml`，`dsh-web-app` 挂行，入口移到 Settings → General，要关就插 `- { id: deepseek-chat-import, disabled: true }`）；`@deepseek-ai/dsh-client-ui-rewind` **整包删除**（须从 `dsh.profile.bundles` / `dependencies`、`cordis.patch.yml`、`compatibility.json` 清干净，否则 profile 加载失败）。
 
-**Office 技能与工具包合并**：`@deepseek-ai/dsh-skill-office` 只注册 `office`（移除 `office-docx`/`office-pptx`/`office-xlsx`，指引内联在 `office/SKILL.md`），对应 slash 命令不再存在。工具包 `@deepseek-ai/dsh-tool-office` 已改名 **`@deepseek-ai/dsh-tool-document`**（行 `tool-document`），工具 `office_render`/`office_convert`/`office_recalculate` 改名 **`document_render`/`document_convert`/`document_recalculate`**，参数与结果不变；allowlist / guard / hook 里写旧名不再匹配（patch 旧行 `id: tool-office` 不再解析）。
+**执行主机包族改名**：`dsh-environment` / `-local` / `-ssh` / `-ssh-config` → **`dsh-exec-host` / `-local` / `-ssh` / `-ssh-config`**；`dsh-tool-environment` → **`dsh-tool-exec-host`**；`dsh-client-ui-environment` → **`dsh-client-ui-exec-host`**；`dsh-fs-env` → **`dsh-fs-exec-host`**。旧包**已不存在**，profile 里的旧行必须改名。
 
-**`engines.node` 提高到 `^24.22.3 || >=26.13.1`**（原 24.9+ 及全部 Node 26）：dev 容器与 CI 的 Node pin 同步更新；打包的桌面版与 Python SDK 内置运行时自带 Node 24.22.3。
+**SSH 执行主机配置**：ripgrep 下载设置从顶层移进 `bootstrap`（`bootstrap.ripgrep.sources` 等），**旧字段加载即报错**；未配 `node` 时**默认部署受管 Node 运行时**，要沿用远端 `PATH` 显式写 `node: node`；守护进程路径改为 `~/.cache/dsh/daemon/daemon-1.js`，新信任主机密钥写到 `$DSH_HOME/state/exec-host-ssh/known_hosts`。
 
-**Loader / Include 升级**：`@deepseek-ai/cordis-plugin-loader` **1.0.0-rc.9**、`@deepseek-ai/cordis-plugin-include` **1.2.0**，YAML 1.2 core schema、条目校验与 `applyEntryPatches` 返回值变化等详见 `04-config.md` §8。
+**PTC bootstrap 协议升 6**：自定义 `launch.bootstrapPath` 与单独安装的 `dsh-ssh` 辅助**不会**随宿主升级，必须换成同版本产物，否则报 `bootstrap protocol mismatch`。详见 `03d` §4。
 
-**0.2.3-alpha.2/3 打包补充**：`tool-fs.applyPatch` 未设置时跟随解析后的 `edit`（随附行已删冗余 `applyPatch: false`，要关显式写 `false`）；bundle 插入行选包规则见 `07-publish.md` §5；`workspace-changes.timeoutMs` 默认 3000（原 30000，回合快照超时即无变更卡）；SQLite Session 存储一行一事件（删 `frameEvents`，schema v1→v3 首次打开升级，`recovery` 默认 `replace`，`coldAfterDays` 默认 30）；time-context 记录正文加 `<system-reminder>` 帧（按 `source.kind` + `source.sections[0].text` 读）；自定义 headless 按 `--session-id` 续会话须启用 `agent-preset-registry` 行。
+**新增行**：`@deepseek-ai/dsh-working-directory-context`（排在 `dsh-working-directory` 之后）与必需的 `sessionData` 提供方 `@deepseek-ai/dsh-session-data-persisted`（排在 `dsh-session-projection` 之前）。
+
 
 ---
 

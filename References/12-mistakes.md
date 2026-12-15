@@ -1,8 +1,8 @@
 # 12 · 通用错误与修正（对照自查）
 
-> 本文件是错误自查清单的第 1/3 部分：**与版本无关的设计 / 实现错误**。
-> 带版本标记的破坏性变更见 `12b-migration-errors.md`（至 rc.3）与 `12c-migration-errors.md`（rc.4 ~ 0.2.3-alpha.2）；升级指南原文索引见 `13-upgrade-guides.md`。
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> 本文件是错误自查清单的第 1/4 部分：**与版本无关的设计 / 实现错误**。
+> 带版本标记的破坏性变更见 `12b-migration-errors.md`（至 rc.3）、`12c-migration-errors.md`（rc.4 ~ 0.2.3-alpha.4）与 `12d-migration-errors.md`（0.3.0 大版本）；升级指南原文索引见 `13-upgrade-guides.md`。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 | 错误 | 修正 |
 |---|---|
@@ -18,6 +18,11 @@
 | 未声明 `inject` 却直接用 `ctx.xxx` | 补 `inject`（或改用 `ctx.get` 做可选探测） |
 | waterfall 调用方忘传最后一个 `next` 实参 | 调用方传最内层延续：`ctx.waterfall(name, ...args, next)`（与「监听器必须调 `next()`」是两件事） |
 | 怀疑 SKILL.md 与官方 DSH 不一致 | 跑 `bash scripts/verify.sh`：版本三处一致 + frontmatter 合法 + 官方链接 200（CI 也会跑） |
+| 在 `agent/created` 监听器里 `await agent.whenIdle()` | **死锁**：创建期监听者不得等待 idle 或自己的 owner 拆卸；只返回必须装完的工具与提示词 |
+| 靠 ambient 的 Agent 身份跨进程/队列/重启归属工作 | 发起者作用域只是**进程内**归属；跨边界必须**显式携带**身份 |
+| 在 `agent.ctx` 上注册就以为事件会被过滤 | 过滤只取决于**分发方是否传 carrier**；注册上下文只决定 effect 归属 |
+| `ctx.provide(name, value, check)` 传三个参数 | `Context` 上只有两参重载；要可用性谓词用 `ctx.reflect.provide(name, value, check)` |
+| 自己造「每个 Agent 一套注册表」 | 用 `ctx.agents` 的作用域上下文（`agent.ctx`）或 `@deepseek-ai/dsh-scope`；不要在全局 ctx 上堆状态 |
 
 ## 官方文档链接
 

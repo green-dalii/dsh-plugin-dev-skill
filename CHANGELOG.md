@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
+SDK 基线由 `dsh-v0.2.3-alpha.4` 升到 `dsh-v0.3.0-rc.2`（cordis 4.2.0-alpha.3 → **4.2.0 稳定版**），逐篇消化上游 `v0.2.3-alpha.4/` 目录 22 篇、`v0.3.0-alpha.1/` 1 篇、`v0.3.0-rc.1/` 1 篇与 `v0.3.0-rc.2/` 1 篇升级指南中与插件开发相关者。cordis `4.2.0-alpha.3 → 4.2.0` 只动版本号：`vendor/cordis/src` 九个文件与 alpha.4 标签逐字节相同，cordis 4.1.0 / 4.2.0-alpha.1 的 API 事实（`Fiber.update()` 返回 `Awaitable<void>`、`LoggerLevel` 数值、`internal/update` 签名、`emit` 错误隔离）继续有效。
+
+### 变更
+
+- **Agent 创建统一走 `ctx.agents`（0.3.0）**：`ctx.agentLoop.createAgent` / `resume` / `createFromData` **私有化**（`ctx.agentLoop.create(id, options?, meta?)` 保留）；`agent-loop` 配置的**声明式 `agents:` 数组退役**（保留为 deprecated 忽略项，非空数组每次加载告警一次）；`agent-loop/config-start-failed` 事件与 `CONFIGURED_AGENT_IDENTITIES_KEY` / `ctx.configuredAgentIdentities` 删除。`ctx.agents` 由 `@deepseek-ai/dsh-agent` 提供，驱动包 `dsh-agent-loop` 只注册工厂；新增 `ctx.agents.create/resume/createFromData`、`AgentHandle`、`agent.ctx` 每 Agent 作用域、`ctx.agents.withInitiator` 发起者作用域、`agent/*` 事件词表与 `agent/request` 弃用说明。详见新增 `02b-agent-lifecycle.md`。
+- **Session 状态层重整（0.3.0）**：注册状态从投影注册表搬进 **`ctx.sessionData`**——`register(def)` 返回兼 effect disposer 与 `SessionStateHandle` 的值，`getState(key)` / `getStates(keys?)` 读取，`meta` 固定带 `seq` / `stateVersion` / `registered` / `error`；`evaluateState` 删除。`ProjectionSnapshot` 新增 `meta` 与 `error`，**停摆单元不再抛错**；`ctx.sessionProjections.checkpoint` / `restore` / `restoreFloor` / `viewCheckpoint` / `hydrate` 与 `ProjectionCheckpoint*` 类型删除，缓存读改 `getProjectionsFromCache(header, keys?, options?)`；`cachedPredecessorTitle` 删除。`ArraySessionData(log, service)` / `ReadonlyArraySessionData(log, service)` 构造多一个绑定 service，服务过期抛 `SESSION_DATA_SERVICE_UNAVAILABLE`；内核读在 Store 卸载后抛 `SESSION_STATE_UNREGISTERED`。详见新增 `08d-session-state-and-scopes.md`。
+- **执行环境改名执行主机（0.3.0）**：`ToolDefinition.environment` → **`host`**（`'bound'` / `'explicit'` / `'independent'`）、`exec.environment` → **`exec.host`**、`ctx.tools.setEnvironments` → **`ctx.tools.setHosts`**、`ENVIRONMENT_UNSUPPORTED` / `ENVIRONMENT_UNAVAILABLE` → **`HOST_UNSUPPORTED`** / **`HOST_UNAVAILABLE`**（`HostUnsupportedError` / `HostUnavailableError`）；`ToolCallParent.environment` → **`host`**。包族 `@deepseek-ai/dsh-environment*` → **`dsh-exec-host*`**（旧包已不存在），服务 `ctx.execHosts` / `ctx.toolExecHosts` / `ctx.execHostOption`，事件 `exec-hosts/change`，错误码前缀 `EXEC_HOST_*`；`workspace-root/change` 的 `data.environment` → **`data.host`**。新增 `03e-execution-hosts.md`。
+- **PTC（0.3.0）**：bootstrap 协议 **5 → 6**（`ProgramBootData.disableNodeApi?: boolean`；宣告协议 3/4/5 的 bootstrap 在派发前被拒，独立分发的 `launch.bootstrapPath` 与 `dsh-ssh` 辅助须换同版本产物）；新增配置 **`disableNodeApi`**（默认 false，限制程序可见 API 面，是表层限制不是安全隔离）；PTC mode 章节从 `03c` 迁到 `03d`。
+- **子代理（0.3.0）**：`SubagentProvider.prepareContinuable()` / `ContinuableCreateRequest` / `ContinuableCreateSpec` 删除，改 `readonly continuable = true` + `inheritsParentContext: true`；`childSessionMeta(parent, depth, isSeeded, preset)` 去掉 `isSeeded`。
+- **LLM（0.3.0）**：pi-ai 升 **1.9.0**——删 **22** 个 chat 模型 ID、增 55 个、8 个 OpenRouter 模型容量下调；`qwen-token-plan` 两端点各删 `glm-5` / `kimi-k2.5` / `MiniMax-M2.5`；pi-ai 适配器按尺寸与字节上限缩图并正确估算图片 token。
+- **配置与打包（0.3.0）**：`@deepseek-ai/dsh-cua-bundle` **退役**（改内置插件设置 `ui-cua.enabled`，默认 false）；`@deepseek-ai/dsh-deepseek-chat-import` 失去 bundle 角色（包保留、不再导出 `./cordis.patch.yml`，`dsh-web-app` 挂行，`archive` → `archiveFd`，新增 `stagingDirectory`，上限 5 GiB）；`@deepseek-ai/dsh-client-ui-rewind` **整包删除**；新增行 `@deepseek-ai/dsh-working-directory-context`（接管 `Current working directory:` 上下文行与请求前目录校验）与必需的 `sessionData` 提供方；SSH 执行主机的 ripgrep 下载设置移进 `bootstrap` 对象、旧字段加载即报错，默认部署受管 Node 运行时，守护进程路径改为 `~/.cache/dsh/daemon/daemon-1.js`；`dsh-agent-tool-presentation` 标注 Deprecated。
+- **事件（0.3.0）**：新增 `tools/change`（根注册表选择/卸载）与 `exec-hosts/change`（无载荷）；`agent/created` 的 `source` 取 `'startup'` / `'resume'`；`agent/request` 明确弃用；投影帧语义变化（批量 append 只发一帧、客户端可见单元首次多发一帧、抢读不再抑制帧）。
+- **Host/UI（0.3.0，细节仅边界摘要）**：`ctx.sessionActivities` → `ctx.sessionPanelActivities`；`ForgeFailure.code` / `ForgeReadiness.state` 新增 `'tool-missing'`；`ForgeViewerQuery` 新增必填 `state` / `order` / `author`；`app-cast` 帧率默认 30 → 15；Windows CUA 新增 `USER_ACTIVE`。
+- **结构**：新增 `02b-agent-lifecycle.md`、`03e-execution-hosts.md`、`08d-session-state-and-scopes.md`、`12d-migration-errors.md`（0.3.0 大版本迁移表）、`00b-rename-glossary.md`（重命名术语对照独立成篇）；`12c-migration-errors.md` 恢复为 rc.4 ~ 0.2.3-alpha.4；`13-upgrade-guides.md` 补 0.3.0 三个目录与「以 rc.2 源码为准」的判断纪律。
+
+### 元数据
+
+- `VERSION` / `metadata.version` / `CHANGELOG` 同步到 **0.12.0**；`metadata.sdk-baseline` → **0.3.0-rc.2**；README 徽章与基线链接同步。
+
 ## [0.11.0] - 2026-12-09
 
 SDK 基线由 `dsh-v0.2.3-alpha.2` 升到 `dsh-v0.2.3-alpha.4`（cordis 4.2.0-alpha.1 → 4.2.0-alpha.3），逐篇消化上游 alpha.2 目录 30 篇补漏与 alpha.3 目录 24 篇新增变更中与插件开发相关者。cordis 4.1.0 / 4.2.0-alpha.1 的 API 事实（`Fiber.update()` 返回 `Awaitable<void>`、`LoggerLevel` 数值、`internal/update` 签名）已在 alpha.4 源码复核，继续有效。

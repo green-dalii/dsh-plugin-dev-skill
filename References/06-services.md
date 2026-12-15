@@ -1,6 +1,6 @@
 # 06 · 服务与依赖
 
-> 精简提炼自 develop/framework/service、develop/framework/events、reference/event-producer-consumer、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.0-alpha.3** + `@deepseek-ai/*` **0.2.3-alpha.4**）为准。逐版本变化见 `References/00-INDEX.md`。
+> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.0** + `@deepseek-ai/*` **0.3.0-rc.2**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
 
 本文覆盖服务与依赖模型（§1-§5）与实践规则（§8）。事件系统与 Harness 常用事件速览见 06b-events.md。
 
@@ -125,7 +125,7 @@ declare module '@deepseek-ai/cordis' {
 
 - **服务与依赖**：https://deepseek-harness.github.io/deepseek-harness/develop/framework/service
 - **事件系统**：https://deepseek-harness.github.io/deepseek-harness/develop/framework/events
-- **事件生产方与消费方矩阵**（仓库文档，未发布到文档站）：https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/event-producer-consumer.zh.md
+- **事件词表与分发语义**（文档站）：https://deepseek-harness.github.io/deepseek-harness/reference/cordis-api/events （上游已于 2026-12-13 退役 `docs/event-producer-consumer*.md` 生成清单，改由 `docs/cordis-api/events.md` 与各子系统页面的 `cordis-surface` 区块承担）
 - **Cordis API：Events**：https://deepseek-harness.github.io/deepseek-harness/reference/cordis-api/events
 - **Cordis API：Service**：https://deepseek-harness.github.io/deepseek-harness/reference/cordis-api/service
 - **防御性模式**（仓库文档目录，未发布到文档站）：https://github.com/deepseek-ai/deepseek-harness/tree/master/docs/defensive-patterns

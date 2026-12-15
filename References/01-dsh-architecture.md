@@ -1,6 +1,6 @@
 # 01 · DSH 架构总览
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 > 精简提炼自官方文档（guide + develop/basic/publish + CLI 参考 + architecture）。目标：建立“DSH 是什么、插件如何被加载与组合”的整体地图。
 
@@ -90,11 +90,11 @@ profile 目录含：`package.json`（树外插件依赖 + `dsh.profile` manifest
 
 一个轮次（turn）沿同一条循环流经以下核心包（向 Cordis 树贡献内容的部分核心包）：
 
-1. `packages/core/session`（接口/类型）+ `session-store`（插件，`ctx.sessions`）+ `session-data`（数据层，`ctx.sessionData`；0.2.3-alpha.3 起三包拆分）— 仅追加 `SessionEvent` 日志与内存 store（唯一真源）
+1. `packages/core/session`（接口/类型）+ `session-store`（插件，`ctx.sessions`）+ `session-data`（数据层，`ctx.sessionData`；0.2.3-alpha.3 起三包拆分）— 仅追加 `SessionEvent` 日志与内存 store（唯一真源）。**0.3.0 起 `ctx.sessionData` 兼作状态注册表**（State Map）：`register(def)` 注册、`getState`/`getStates` 读，见 `08d`
 2. `packages/core/system-prompt` — 提示词段落与工具 schema 组装（`ctx.systemPrompt`）
 3. `packages/core/tools` — 带作用域的工具注册表与受保护执行流水线（`ctx.tools`）
-4. `packages/core/agent` — `Agent` 接口、实时注册表、发起者作用域、`agent/*` 事件（`ctx.agents`）
-5. `packages/core/agent-loop` — 实现公开 `Agent` 约定的具体 driver（`ctx.agentLoop`）
+4. `packages/core/agent` — `Agent` 接口、实时注册表、发起者作用域、`agent/*` 事件（`ctx.agents`）。**0.3.0 起它是创建/恢复 Agent 的唯一入口**
+5. `packages/core/agent-loop` — 实现公开 `Agent` 约定的具体 driver（`ctx.agentLoop`）；**0.3.0 起工厂方法私有化**，只把工厂注册到 `ctx.agents`
 6. `packages/core/scope` — 按 agent 作用域注册的库原语（非服务，无 ctx 键）
 7. `packages/llm/llm` — 消息与流式词汇表 + 适配器 seam（`ctx.llm`）
 8. `packages/webhook/webhook` — 已认证 delivery 分派与 Workspace Session 创建（`ctx.webhookRuntime`）
@@ -105,7 +105,7 @@ profile 目录含：`package.json`（树外插件依赖 + `dsh.profile` manifest
 
 - **三类事件域**：**会话事件**（追加到日志并经 `session/event` 广播的持久事实——事实需要跨 reload 存活时用它）；**Agent 事件**（`agent/*`，携带活跃 `Agent`：inbox、步骤、状态、请求、验证、续跑）；**能力事件**（`fs/*`、`tools/*`、`telemetry/*` 等，向某个 seam 附加策略与适配器，无需导入循环）。
 - **步骤**是一次模型请求加上它调用的工具；**轮次**包含零个或多个步骤，在领取首条输入之前打开、在不再欠下任何工作时关闭。
-- `agent/pre-step`、`llm/stream` 与三个 `tools/*` 事件是 **waterfall**（监听器必须调用 `next()` 才委托下去）；`agent/turn-stopping` 是 **serial**（无 `next()`，会停止轮次）。**`agent/request` 自 0.2.1-rc.1 起不再公开**（降级为未声明事件）。
+- `agent/pre-step`、`llm/stream` 与三个 `tools/*` 事件是 **waterfall**（监听器必须调用 `next()` 才委托下去）；`agent/turn-stopping` 是 **serial**（无 `next()`，会停止轮次）。**`agent/request` 自 0.2.1-rc.1 起不再公开**（降级为未声明事件），**0.3.0 起明确弃用、不要新增监听者**。
 - 模型可见即已记录：抵达模型请求的一切都必须能从会话日志重建。新增模型可见输入需要一个会话事件，或用 `agent.inject()` 落到下一次获准请求。
 - 新行为的归属位置以官方 architecture 的映射表为准；实验性 `ctx.agentTeams` 是显式启用的协作 seam。
 

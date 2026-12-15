@@ -1,6 +1,6 @@
 # 05b · LLM 适配器：错误处理与实现结构
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 > 本文件是 LLM 适配器开发指南的第 2/2 部分：涵盖错误处理（`LlmError` / 失败码 / 重试策略 / 流式超时）、实现结构建议与官方文档链接；第 1 部分见 `05-llm-adapter.md`（概述、最小实现、StreamChunk 协议、GenerateOptions、注册与使用）。
 
@@ -34,7 +34,12 @@
 
 ## 8. pi-ai 适配器的版本与模型目录变动（0.2.1-rc.2 起）
 
-**pi-ai 适配器已升到 pi-ai 1.8.0（0.2.3-alpha.3 起，原 1.3.0）**：
+**pi-ai 适配器已升到 pi-ai 1.9.0（0.3.0 起；1.8.0 自 0.2.3-alpha.3 起，原 1.3.0）**：
+
+- **1.9.0 的目录变动**：删 **22** 个 chat 模型 ID、增 **55** 个；8 个 `openrouter` 模型 `contextWindow`/`maxTokens` 下调；13 个 `huggingface` 模型的推理级别变化；`mistral/zai-glm-5-4` 接受图片输入。
+- 被删的 22 个 ID：`qwen-token-plan` 与 `qwen-token-plan-cn` 各删 `glm-5` / `kimi-k2.5` / `MiniMax-M2.5`；`openrouter` 删 12 个（`openai/gpt-4`、`openai/gpt-3.5-turbo-0613`、`mistralai/mistral-large` 等）；`opencode-go` 删 `hy3` / `hy4-preview`；`opencode` 删 `claude-sonnet-4-5`；`together` 删 `reflection/Beam-1.0-501B-A23B`。**无自动替代**，被删 ID 的 `modelOverrides` 报缺失目录诊断、新覆盖被拒。
+- 目录还列出 `google-ai-ultra`，但它需要应用自行注册的 Google 客户端——**DSH 不提供该 provider**。
+- 0.3.0 起 pi-ai 适配器会**按尺寸与字节上限缩图**并正确估算图片 token；自定义图片配置需按上游指南适配。
 
 - 目录删 **310** 个 chat 模型 ID、增 362 个，39 个模型 `contextWindow`/`maxTokens` 下调；Qwen Token Plan 两端点迁移（`token-plan.maas.qwencloudapi.com` / `.maas.qianwenaiapi.com`，四把独立 key 变量优先于共享 `QWEN_TOKEN_PLAN_*_API_KEY`）。
 - 请求默认：非 `api.openai.com` 的 `openai-completions` 推理模型改用 `system` 角色（网关需 `developer` 时设 `compat.supportsDeveloperRole: true`）；无工具的历史请求省略 `tools` 字段（代理拒绝时设 `compat.requiresToolsWithToolHistory: true`）；`api.anthropic.com` 于有 Session id 时走 message threads beta（`message-threads-2026-08-12`，`compat.supportsMessageThreads` 可关）；HTTP 413 改报 `CONTEXT_WINDOW_EXCEEDED`（原 `INVALID_REQUEST`）；无效工具参数改报 `INVALID_TOOL_ARGUMENTS`（见 §6）。

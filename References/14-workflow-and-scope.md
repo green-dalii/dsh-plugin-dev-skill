@@ -1,6 +1,6 @@
 # 14 · 开发流程与覆盖范围边界
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 > 本文件给两件事：① 一个 Agent 从侦察到交付的**四阶段流程**（照着走即可）；② 本技能**做什么 / 不做什么**的边界，
 > 以及边界外那些变化最快的宿主侧改名（UI、Schedule、子代理、Web 搜索）。
@@ -46,6 +46,16 @@
 - **Claude Code Mods 兼容层**（0.2.1-alpha.1 引入的实验性 bridge）：仅仓库 `docs/subsystems/claude-code-mods.md`，文档站尚未发布。
 - **子代理编排细节（0.2.2-alpha.3 起全面具名）**：`@deepseek-ai/dsh-tool-subagent` 的 `modelSelectionSettings` 已改名 `modelSelection`、新增 `modelDiscovery`（每工具域一个实例，默认 `false`），`/list-models` 导出已移除；`@deepseek-ai/dsh-tool-subagent-control` 合并注册 `send_message` / `interrupt_agent` / `list_agents` 三个工具，`/list-agents` 导出已移除（禁用该行会同时禁掉三个工具）。**0.2.3-alpha.2 起**模型选择改走每次调用读 `ctx.subagentModelSelection.allowedRoutes()`（见 `08b-seams-core.md` 迁移行）。**具名化细则见 `12b-migration-errors.md` 表格**（`agent_id` → `agent`、`list_agents` 行改形、`parentAgent` 移除、catalog payload v3）。
 - **Web 搜索 / 抓取（0.2.2-rc.1 起）**：默认改用 **DeepSeek Search API**，搜索与抓取可**分别**选择计费账号或 API Key；旧的 `@deepseek-ai/dsh-web-search-exa` / `dsh-web-search-perplexity` 包**已删除**，旧的 provider 认证字段被"有序凭据来源"取代——自定义 provider 或显式配置要按上游 `web-search-billing` 指南调整。
+
+### `0.3.0` 边界变化摘要（Host / UI / internal）
+
+0.3.0 周期里插件作者侧的破坏性变更已全部进正文（见 `12d-migration-errors.md`）；下面只登记**本技能不覆盖**的宿主侧影响面：
+
+- **Session 面板活动 API 改名**：`ctx.sessionActivities`（`SessionActivities.registerSource`）→ **`ctx.sessionPanelActivities`**（`SessionPanelActivities.register`）；类型 `SessionActivitySource` → `SessionPanelActivity`，`SessionActivityStatus` → `SessionPanelActivityItemStatus`，条目形状改为 `SessionPanelActivityItem`。`@deepseek-ai/dsh-client-ui-session-panel/client` 同时**删掉**一批内部面板/区块组件 prop 的再导出（`SessionPanelProps`、`SessionPanelInjected`、`SessionPanelToggleProps`、`SessionIsland*`、`EnvironmentSectionProps` 等），`ui-jobs` 的 `JobsSectionProps` / `ui-agent-team` 的 `TeamBoardProps` / `TeamProgressProps` 也删。
+- **Forge seam**：`ForgeFailure['code']` 与 `ForgeReadiness['state']` 新增 `'tool-missing'`（机器上找不到 `gh` / `glab`），**穷举 switch 会编译不过**；`ForgeViewerQuery` 新增三个必填字段 `state` / `order` / `author`，`ChangeRequestSummary` 新增必填 `state` 与 `createdAt`，`forgePanel.reviewLists` 改收 `{ repository, states, order, author }`。
+- **Computer Use 改为内置插件设置**（rc.1）：`@deepseek-ai/dsh-cua-bundle` 退役，包从 `packages/experimental/` 移到 `packages/computer-use/`（旧目录残留的原生构建产物会让 `make clean` 停住）。
+- **CUA 行为变化**：`app-cast` 的 `frameRate` 默认 **30 → 15**；macOS `recentActivityWindowMs` 默认 60000 → 30000 ms；Windows 桌面动作可能返回 `USER_ACTIVE` / `DESKTOP_QUEUE_TIMEOUT` / `INPUT_GAP_TIMEOUT`，`inputGap.show` 默认 `"off"`。
+- **Client / Web UI 跳过（保持 SKIP）**：`client-ui-rewind` 整包删除（含 `ctx.rewind` 与 `rewind` Remote）；其余 Client-UI 篇目按原设计决策只登记篇名。
 
 ### `0.2.3-alpha.2` ~ `0.2.3-alpha.3` 边界变化摘要（Host / UI / internal）
 

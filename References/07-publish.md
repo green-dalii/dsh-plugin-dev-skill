@@ -1,6 +1,6 @@
 # 07 · 打包与安装插件
 
-> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.2.3-alpha.3 修订。
+> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.3.0-rc.2 修订。
 
 ## 1. 两个概念：组合包（bundle）与 profile
 
@@ -43,16 +43,20 @@ hello-plugin/
 
 manifest 另有两个可选的新键：`dsh.manifestVersion: 1`（manifest 格式版本，与包版本、Session 格式版本无关）与顶层 `icon`（插件卡片图标；展示元数据见 §4）。
 
-**DSH 版本契约（0.2.0 起，0.2.1-alpha.3 改规则）**：兼容检查**先看 `engines.dsh`**——一旦声明，它一个 range 就决定兼容性，DSH 的 `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*` peer 规则**只在没有 `engines.dsh` 时**才生效（peer 范围不再会替 `engines.dsh` 补齐）。不兼容的行会被**拒绝**、bundle 会被**跳过**，除非 profile 的 `compatibility.json` 里有精确 `name@version` → 运行时版本的豁免。`workspace:` 协议**只在 peerDependencies 里合法**，`engines.dsh` 里写 `workspace:` 一律不兼容；`engines` 不是对象或 `engines.dsh` 不是字符串 → manifest 在兼容性检查阶段无法读取 → bundle 被拒。拒绝记录（`IncompatiblePlugin` / `PluginCompatibility`）的字段名是 **`requirements`**（不是 `peers`），键是 `engines.dsh` 或 peer 包名。linked checkout 场景建议把共享 dsh 包同时写进 `peerDependencies` 与 `devDependencies`（后者供 linked checkout 与类型检查），且**不**声明 `engines.dsh`（回到 peer 路径）。
+**DSH 版本契约（0.2.0 起，0.2.1-alpha.3 改规则）**：兼容检查**先看 `engines.dsh`**——一旦声明，它一个 range 就决定兼容性，peer 规则**只在没有 `engines.dsh` 时**才生效。不兼容的行会被**拒绝**、bundle 会被**跳过**，除非 profile 的 `compatibility.json` 里有精确 `name@version` → 运行时版本的豁免。`workspace:` **只在 peerDependencies 里合法**；`engines` 不是对象或 `engines.dsh` 不是字符串 → manifest 无法读取 → bundle 被拒。拒绝记录（`IncompatiblePlugin` / `PluginCompatibility`）的字段名是 **`requirements`**（不是 `peers`）。linked checkout 场景把共享 dsh 包同时写进 `peerDependencies` 与 `devDependencies`，且**不**声明 `engines.dsh`。
 
-**官方 bundle 清单迁包（0.2.1-rc.2 起）**：`PROFILE_TEMPLATES`、`ProfileTemplate`、`DEFAULT_PROFILE_BUNDLES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`OFFICIAL_ON_DEMAND_CATALOG`、`OfficialBundleCatalogEntry` **不再从 `@deepseek-ai/dsh-app-boot` 导出**，改从新包 **`@deepseek-ai/dsh-official-bundles`** 导出（值与类型不变）。依赖这些清单的插件 / CLI 工具必须**加依赖并改 import 来源**；`initProfile`、`loadProfile` 等其它名字**仍从 `@deepseek-ai/dsh-app-boot` 导入**。
+**官方 bundle 清单迁包（0.2.1-rc.2 起）**：`PROFILE_TEMPLATES`、`ProfileTemplate`、`DEFAULT_PROFILE_BUNDLES`、`OPTIONAL_BUNDLES`、`ON_DEMAND_BUNDLES`、`OFFICIAL_ON_DEMAND_CATALOG`、`OfficialBundleCatalogEntry` **不再从 `@deepseek-ai/dsh-app-boot` 导出**，改从 **`@deepseek-ai/dsh-official-bundles`** 导出（值与类型不变）。依赖它们的插件必须**加依赖并改 import 来源**；`initProfile`、`loadProfile` 仍从 `dsh-app-boot` 导入。
 
 **自定义组合必须挂工具根注册表（0.2.3-alpha.3 起）**：`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**（加载时直接拒绝），Native / PTC 执行改由 `@deepseek-ai/dsh-tool-registry-native` / `@deepseek-ai/dsh-tool-registry-ptc`（行 `tool-registry-native` / `tool-registry-ptc`）承担，旧 executor 包已删。随附 profile 都挂了根；**自定义 `cordis.yml` / patch 漏挂会导致启动失败**（不是降级）。
 
 **依赖 / 激活顺序要求**：
 
 - `@deepseek-ai/dsh-user-approval` **必须排在 `@deepseek-ai/dsh-session-projection` 之后**——`ApprovalService` 依赖 `sessionProjections`，缺失或未就绪时激活会**失败**（**不再退化为回读事件日志**）。
+- **`sessionData` 提供方必须排在 `dsh-session-projection` 之前**（0.3.0 起）。
 - 工具根行（`tool-registry-native` / `tool-registry-ptc`）**必须启用**，否则启动失败。
+- **`sessionData` 提供方必须排在 `dsh-session-projection` 之前**（0.3.0 起；`ctx.sessionData` 是 Session 的必需依赖）。
+- **`@deepseek-ai/dsh-working-directory-context` 必须排在 `dsh-working-directory` 之后**（0.3.0 起；目录上下文行与请求前校验归新插件）。
+- **0.3.0 的 bundle 退役清单与新增行**（`cua-bundle` / `deepseek-chat-import` / `client-ui-rewind` / `working-directory-context`）见 `07b-publish-advanced.md` §10.1。
 - `@deepseek-ai/dsh-tool-subagent/model-selection-settings`（若需要多模型路由）**必须排在创建 Agent 之前**，并提供 `sessions` 与 `sessionProjections` 服务。
 
 ## 3. profile 结构（自动维护）

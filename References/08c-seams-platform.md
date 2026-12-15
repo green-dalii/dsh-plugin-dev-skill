@@ -1,25 +1,27 @@
 # 08c · 能力 Seam 目录（二）：平台、UI 与演进
 
-> SDK 基线：`@deepseek-ai/*` **0.2.3-alpha.4**（cordis **4.2.0-alpha.3**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
 
 > 本篇承接 `08-capability-layering.md` 的 `## 5.` 能力 Seam 目录，是其中的后半张表（平台、UI 与演进部分）及版本结构变化小节。
 > 本表前半部分（核心服务）见 `08b-seams-core.md`；分层设计概念与设计要点见 `08-capability-layering.md`。
 
 | ctx 键 | 角色 | 说明 |
 |---|---|---|
-| `ctx.ptcRuntime` | seam | **PTC mode** 程序运行（用宿主异步绑定运行模型写的程序）；`@deepseek-ai/dsh-ptc-runtime-node`（由 `dsh-code-runtime-worker-thread` 改名并改在全新 Node 子进程 + `ctx.sandbox` 下执行）与实验性 `@deepseek-ai/dsh-experimental-ptc-runtime-python` 提供，`tools` 与 `workflow-ptc` 消费 |
+| `ctx.ptcRuntime` | seam | **PTC mode** 程序运行（用宿主异步绑定运行模型写的程序）；`@deepseek-ai/dsh-ptc-runtime-node`（全新 Node 子进程 + `ctx.sandbox`）与实验性 Python 提供方；`tools` 与 `workflow-ptc` 消费 |
 | `ctx.terminals` | seam | PTY 会话；`terminal-bash` 提供，`tool-terminal` 面向模型 |
 | `ctx.lsp` | seam | LSP 导航；`lsp-stdio` 提供，`tool-lsp` 消费（只有四种标准化查询，无协议逃生口） |
 | `ctx.browserUse` | seam | 浏览器操作提供方注册；提供方（playwright-mcp / chrome-devtools-mcp / stagehand-native）自持工具与浏览器资源 |
 | `ctx.computerUse` | seam | 桌面操作提供方注册（cua-driver 的 mcp / native 变体）；提供方自持模型工具 |
+| `ctx.execHosts` | core | **执行主机注册表**（0.3.0 起；`@deepseek-ai/dsh-exec-host`，由 `dsh-exec-host-local` / `-ssh` 提供方注册）。`register` / `handle` / `list` / `get` / `define` / `capabilities` / `copy`；事件 `exec-hosts/change`；错误码 `EXEC_HOST_*`。见 `03e` §4 |
+| `ctx.toolExecHosts` | seam | Host 插件选执行主机（`@deepseek-ai/dsh-tool-exec-host`）：`hosts()` / `selectionOf(session)` / `set(session, { host, cwd })` / `allowHostSwitch`；选中会追加 `workspace-root/change`（`{ cwd, host }`）。见 `03e` §4 |
 | `ctx.attachments` | seam | 会话事件之前提交已接受的图片；`attachment-local` 提供，Session Controller / `tool-fs` / LLM 适配器消费 |
-| `ctx.officeKit` | core | 已授权 Office 字节在宿主上转换；未声明原生目标时用 Node WASM。**0.2.2-alpha.3 起由 `ctx.officeToPdf` 改名**（包 `dsh-office-to-pdf` → `dsh-office-kit`）；LibreOffice Kit 缺失时不再加载失败，转换时报 `OfficeKitError` code `unavailable`，装好 Kit 无需重载 |
+| `ctx.officeKit` | core | 已授权 Office 字节在宿主上转换；未声明原生目标时用 Node WASM。**0.2.2-alpha.3 起由 `ctx.officeToPdf` 改名**；LibreOffice Kit 缺失时转换时报 `OfficeKitError` code `unavailable` |
 | `ctx.mcpManager` | core | MCP 连接管理（0.2.2-rc.3 新增，`mcp/mcp-manager`）；与只提供资源的 `ctx.mcpResources` 不同 |
 | `ctx.userQuestions` | seam | 人工回答提供方；`tool-ask-user` 在提供方无关的 `ask()` promise 上暂停 |
 | `ctx.directoryPicker` | seam | 带判别标记的目录选择：native（系统选择器）/ browse（应用内浏览器） |
 | `ctx.workflowEngine` | seam | 工作流引擎；每个上下文一个引擎，`workflow-ptc` 提供 |
 | `ctx.goals` | core | 目标状态折叠与延续 |
-| `ctx.agentPresets` | core | 预挂载 YAML 声明的 preset 修订（owner 由 `preset/agent-presets` 拆为 `preset/agent-preset` + `preset/agent-preset-registry`），把 Agent 与冷读取方绑定到作用域贡献，已退役修订保留到最后一名使用者释放 |
+| `ctx.agentPresets` | core | 预挂载 YAML 声明的 preset 修订（owner 拆为 `preset/agent-preset` + `preset/agent-preset-registry`），把 Agent 与冷读取方绑定到作用域贡献 |
 | `ctx.agentTeams` | core | 实验性协作 seam：持久 roster、peer mailbox、任务 DAG（需显式启用） |
 | `ctx.commands` | core | 面向人的命令注册 |
 | `ctx.planMode` | core | 计划模式 |
@@ -49,7 +51,7 @@
 
 - **移除 E2B 线**：`e2b` / `fs-e2b` / `subprocess-e2b` 包已删除，`ctx.e2b` 随之消失；远程能力改由 SSH 家族承担——`ssh/fs-ssh`、`ssh/subprocess-ssh`、`ssh/sandbox-ssh`（依次对应原来的 `fs-e2b` / `subprocess-e2b` / `e2b`）。`ctx.codeRuntime` → `ctx.ptcRuntime` 同理。
 - **新增角色类别 `service`**（除已有的 core / seam / bundle 外）：尚未抽出扩展点的具体实现，当前有 `ctx.otel`（`telemetry/otel`）、`ctx.productAnalytics`（`client/product-analytics`）、`ctx.productTelemetry`（`host/product-telemetry-otel`）。
-- **插件作者相关的新服务**（括号内为 owner 包路径）：`ctx.hmr`（`boot/hmr`）、`ctx.configEditor`（`boot/config-editor`）、`ctx.pluginManager`（`boot/plugin-manager`）、`ctx.profileContext`（`boot/app-boot`）、`ctx.connection`（`client/connection`）、`ctx.mcpResources`（`mcp/mcp-resources`，seam）、`ctx.browserUse`（`browser-use/browser-use`，seam）、`ctx.computerUse`（`computer-use/computer-use`，seam）、`ctx.officeKit`（`document/office-kit`）、`ctx.mcpManager`（`mcp/mcp-manager`）、`ctx.deepseekChatImport`（`experimental/deepseek-chat-import`）、`ctx.sessionLogDeepSeek`、`ctx.workspaceChanges`（`deliverables/workspace-changes`）、`ctx.schedule`（`schedule/schedule`）、`ctx.deepseekAccount`（`credentials/deepseek-account`，seam）、`ctx.speechToText`（`experimental/speech-to-text`，seam）、`ctx.speechController`（`experimental/api-speech-to-text`）。
+- **插件作者相关的新服务**（括号内为 owner 包路径）：`ctx.hmr`、`ctx.configEditor`、`ctx.pluginManager`、`ctx.profileContext`、`ctx.connection`、`ctx.mcpResources`（seam）、`ctx.browserUse`（`browser-use/browser-use`，seam）、`ctx.computerUse`（`computer-use/computer-use`，seam）、`ctx.officeKit`（`document/office-kit`）、`ctx.mcpManager`（`mcp/mcp-manager`）、`ctx.deepseekChatImport`（`experimental/deepseek-chat-import`）、`ctx.sessionLogDeepSeek`、`ctx.workspaceChanges`（`deliverables/workspace-changes`）、`ctx.schedule`（`schedule/schedule`）、`ctx.deepseekAccount`（`credentials/deepseek-account`，seam）、`ctx.speechToText`（`experimental/speech-to-text`，seam）、`ctx.speechController`（`experimental/api-speech-to-text`）。
 - **提供方变动**：`ctx.workflowEngine` 的实现由 `workflow-worker-thread` 改为 `workflow-ptc`；`ctx.settings` 的 `settings-file` 提供方已移除（`@deepseek-ai/dsh-settings-file` 不再存在）。
 - 上游 `capability-seams` 表格的服务行数由 `0.1.5-rc.2` 的 72 行增至 `0.2.0-rc.2` 的 92 行；**0.2.1-alpha.4 又新增 7 项**：`pluginMarket` / `translator` / `remoteAccess` / `webApp` / `workingDirectory` / `worktrees` / `cotTranslation`；**0.2.1-rc.2 起再新增 8 项**：`actionCards` / `cuaAccess` / `forge` / `forgePanel` / `forgeSession` / `headlessStartup` / `liveshareShares` / `pluginRecommendations`；**0.2.2-rc.3 为 110 项**（新增 `mcpManager` / `deepseekChatImport` / `sessionLogDeepSeek`，`officeToPdf` 改名为 `officeKit`）。
 
