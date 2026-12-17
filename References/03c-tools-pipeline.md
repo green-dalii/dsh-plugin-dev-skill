@@ -1,6 +1,6 @@
 # 03c · 工具流水线：作用域、根注册表与 PTC mode
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 > 本文件是工具参考的第 3/3 部分，覆盖作用域与根注册表、PTC mode 自动触达、官方文档链接。
 > 第 1 部分见 `03-tools.md`，第 2 部分见 `03b-tools-advanced.md`。
@@ -77,7 +77,7 @@ PTC 模式怎么切、程序里怎么调工具、取消语义与运行时细节*
 
 | 包 | 插件名 / 行 id | 作用 |
 |---|---|---|
-| `@deepseek-ai/dsh-tool-registry-native` | `native-tool-registry` / `tool-registry-native` | 原生根：每 scope 可见的工具都可直调 |
+| `@deepseek-ai/dsh-tool-registry-native` | `native-tool-registry` / `tool-registry-native` | 原生根：每 scope 可见的工具都可直调；**0.3.0-rc.3 起**可用 `config.allow` 按名限权 |
 | `@deepseek-ai/dsh-tool-registry-ptc` | `ptc-tool-registry` / `tool-registry-ptc` | PTC 根：只暴露 `run_code` 程序入口，程序内以绑定调用其余工具（需挂 `ctx.ptcRuntime` 提供方） |
 
 - **随附 profile 都挂了根；自定义组合必须自己挂。** `tool-registry-native` / `tool-registry-ptc` 行在启动时必须处于启用状态，**配置无效会直接让启动失败**（无根时调用抛 `TOOL_REGISTRY_UNAVAILABLE`）。
@@ -92,6 +92,15 @@ PTC 模式怎么切、程序里怎么调工具、取消语义与运行时细节*
 ```
 
 - `dsh-agent-tool-presentation` 选择器仍可用但**已弃用**。
+- **原生根的名称白名单（0.3.0-rc.3 起）**：`config.allow` 限定该根**能声明、能调用**的工具名——省略 = 该 scope 全部可见工具，空数组 = 一个都不给。过滤器同时作用于**直接注册到 Agent 上**的工具（不只根自己的注册表），被排除的名字以 `UNKNOWN_TOOL` 失败；列出的工具仍要它的提供方真的提供给了该 Agent 才可调用。上游内置 `chat` preset 就是这么把工具收到 `web_search` / `web_fetch` 两个的。
+
+  ```yaml
+  - id: tool-registry-native
+    config:
+      allow: [web_search, web_fetch]
+  ```
+
+  自定义根不受 `allow` 影响——限权是**原生根插件**的配置，不是 `ToolRegistry` 接口的一部分。
 - 自定义根实现 `ToolRegistry` 接口（`register()` / `include()` / `get(name, scope?)` / `getAll(scope?)`，四个方法都返回 disposer 或条目）：
 
 ```ts

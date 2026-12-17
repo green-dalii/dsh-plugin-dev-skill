@@ -20,7 +20,7 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
    not the `main` branch URL, to avoid raw.githubusercontent.com CDN cache lag right after a release.
 2. **State the SDK baseline**: every API statement in `SKILL.md` and `References/` is verified
    against the version pair `metadata.sdk-baseline` (in `SKILL.md` frontmatter) and `cordis`
-   at the version shipped by that baseline (currently `4.2.0`; the `4.1.0`/`4.2.0-alpha.1`/`4.2.0-alpha.3` API facts remain valid — cordis `4.2.0-alpha.3 → 4.2.0` only bumped the version number). If you write a code template, target that pair.
+   at the version shipped by that baseline (currently `4.2.1`; the `4.1.0`/`4.2.0-alpha.1`/`4.2.0-alpha.3`/`4.2.0` API facts remain valid — cordis `4.2.0-alpha.3 → 4.2.0` and `4.2.0 → 4.2.1` only bumped the version number). If you write a code template, target that pair.
 3. **Run `bash scripts/verify.sh`** before claiming a change is complete. It checks:
    - `SKILL.md` YAML frontmatter is legal (kebab-case `name`, `description`, full `metadata`),
    - the version triple `VERSION` / `SKILL.md` `metadata.version` / `CHANGELOG.md` heading
@@ -70,8 +70,9 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
 3. **Filter for plugin-dev relevance**: of the ~12 upgrade guides per minor cycle, typically
    only 3–6 do. The rest are about DeepSeek account UI, Desktop keyboard shortcuts, internal
    seams, etc. — don't widen `SKILL.md` to cover them.
-4. **Apply**: edit `References/` with the substantive changes and add a row to
-   `References/12b-migration-errors.md`; reference the upstream guide by URL in
+4. **Apply**: edit `References/` with the substantive changes and add a row to the
+   matching `References/12*-migration-errors.md` table (open a new `12x` file when the
+   upstream release opens a new version band); reference the upstream guide by URL in
    `References/13-upgrade-guides.md`. Add to `SKILL.md` only if the rule belongs in the
    ten invariants or the routing table.
 5. **Verify**: `bash scripts/verify.sh` must pass before declaring the sync done.

@@ -1,6 +1,6 @@
 # 08b · 能力 Seam 目录（一）：核心服务
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 > 本篇承接 `08-capability-layering.md` 的 `## 5.` 能力 Seam 目录，是其中的前半张表（核心服务部分）。
 > 平台、UI 与演进部分见 `08c-seams-platform.md`；分层设计概念与设计要点见 `08-capability-layering.md`。

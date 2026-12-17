@@ -1,6 +1,6 @@
 # 08d · Session 状态层与作用域：State Map、投影读取、`dsh-scope`
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 > 本篇覆盖 0.3.0 起「注册状态搬到 `ctx.sessionData`」的契约。Session 三包分工见 `01-dsh-architecture.md`；Agent 创建见 `02b-agent-lifecycle.md`；工具作用域见 `03c-tools-pipeline.md`。
 

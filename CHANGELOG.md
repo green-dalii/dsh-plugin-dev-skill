@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-17
+
+SDK 基线由 `dsh-v0.3.0-rc.2` 升到 `dsh-v0.3.0-rc.3`（cordis **4.2.0 → 4.2.1**），逐篇消化上游 `docs/upgrade-guide/v0.3.0-rc.2/` 目录在 rc.3 标签下新增的 3 篇（`chat-tools` / `computer-use-skill` / `cua-default-enabled`）与源码 diff。cordis `4.2.0 → 4.2.1` **只动版本号**（`vendor/cordis/src` 无改动），cordis 4.1.0 / 4.2.0-alpha.1 / 4.2.0 的 API 事实继续有效。rc.3 不是 API 大改：`ctx.agents`、`ctx.sessionData`、执行主机、PTC bootstrap 协议 6 全部保持 rc.2 形态（逐包 diff 核对）。
+
+### 变更
+
+- **根注册表新增名称白名单（0.3.0-rc.3）**：`@deepseek-ai/dsh-tool-registry-native` 新增 **`config.allow?: string[]`**——省略 = 该 scope 全部可见工具，空数组 = 一个都不给；过滤器同时作用于**直接注册到 Agent 上**的工具，被排除的名字以 `UNKNOWN_TOOL` 失败。内置 `chat` preset 靠它把工具收成 `web_search` / `web_fetch` 两个。写入 `03c-tools-pipeline.md` §9 与 `04-config.md` §10。
+- **运行时上下文可见性可控（0.3.0-rc.3）**：`@deepseek-ai/dsh-working-directory-context` 新增 **`config.required?: boolean`**（默认 `true`）；设 `false` 后 `Current working directory:` 上下文行归为**可选**运行时上下文，在作用域抑制可选上下文时被剔除——抑制由 `@deepseek-ai/dsh-persona` 的 `includeRuntimeContext: false` 触发；在作用域内挂该行且 `required: false` 时不再装另一个请求前校验监听器（Host 行仍在）。写入 `04-config.md` §10。
+- **人工提问支持阻塞超时（0.3.0-rc.3）**：`ctx.userQuestions.ask()` 新增 `timeoutMs`（Host 侧超时，与 `wait` 互斥），到期抛 `ASK_TIMED_OUT`、非法时长抛 `BAD_TIMEOUT`；新增 `watchTimeout()`（流式观察倒计时，不暂停）与 `holdTimeout()`（永久停用超时但保留问题可答）、`QuestionTimeoutId` / `QuestionTimeoutEvent` 类型；`AskUserQuestionRequest` 与 `AskUserQuestionRequestEvent` 由 interface 改成 **union**。写入 `06-services.md` §9。
+- **新服务 `ctx.appCastOverlays`（0.3.0-rc.3）**：由 `@deepseek-ai/dsh-app-cast` 提供的应用预览覆盖层来源注册表，`register(source)` 每个 `key` 一个属主，disposer 只撤自己；配套类型 `AppCastOverlaySource` / `AppCastOverlayData` / `AppCastTarget`。写入 `06-services.md` §9 与 `08c-seams-platform.md`。
+- **默认值翻转（0.3.0-rc.3）**：内置插件设置 **`ui-cua.enabled` 默认 `false → true`**（插件在 macOS / Windows 默认加载）；CUA 提供方 **`offerSkill` 默认 `false → true`**（内置 `computer-use` skill 盖住同层同名自定义 skill，项目级仍优先）；CUA 新增 `approvalTimeoutMs`（默认 30000 ms，`false` 不过期）。
+- **结构**：新增 `12e-migration-errors.md`（0.3.0-rc.3 补丁轮迁移表）；`13-upgrade-guides.md` 的「与 `dsh-doc` 的分工」独立成篇 **`13b-dsh-doc-division.md`**（原 §3）；`13-upgrade-guides.md` 补 rc.3 目录与「以源码为准」纪律的 rc.3 例证；`08c-seams-platform.md` 合并重复的服务清单说明；`References/` 由 32 篇增至 **34 篇**。
+- **Host/UI（0.3.0-rc.3，细节仅边界摘要）**：内置 `chat` preset 只提供 `web_search` / `web_fetch` 并省略工作目录上下文行；CUA 首次使用提示与审批倒计时（`approvalTimeoutMs`）。
+
+### 元数据
+
+- `VERSION` / `metadata.version` / `CHANGELOG` 同步到 **0.13.0**；`metadata.sdk-baseline` → **0.3.0-rc.3**；README 徽章与基线链接同步；`AGENTS.md` 的 cordis 基线句更新为 4.2.1。
+
 ## [0.12.0] - 2026-12-15
 
 SDK 基线由 `dsh-v0.2.3-alpha.4` 升到 `dsh-v0.3.0-rc.2`（cordis 4.2.0-alpha.3 → **4.2.0 稳定版**），逐篇消化上游 `v0.2.3-alpha.4/` 目录 22 篇、`v0.3.0-alpha.1/` 1 篇、`v0.3.0-rc.1/` 1 篇与 `v0.3.0-rc.2/` 1 篇升级指南中与插件开发相关者。cordis `4.2.0-alpha.3 → 4.2.0` 只动版本号：`vendor/cordis/src` 九个文件与 alpha.4 标签逐字节相同，cordis 4.1.0 / 4.2.0-alpha.1 的 API 事实（`Fiber.update()` 返回 `Awaitable<void>`、`LoggerLevel` 数值、`internal/update` 签名、`emit` 错误隔离）继续有效。

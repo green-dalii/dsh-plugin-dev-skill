@@ -1,7 +1,7 @@
 # 03 · 工具开发完整参考（defineTool）
 
 > 精简提炼自 develop/basic/tool、reference/cookbook/adding-a-tool、reference/subsystems/tools、reference/tool-execution-pipeline。
-> API 以本地 SDK `@deepseek-ai/dsh-tools` **0.3.0-rc.2**（cordis **4.2.0**）为准。**0.2.1-rc.2** 一次大重构后，**0.2.3-alpha.3** 又把工具声明改为根注册表/每-Agent 注册表，**0.3.0** 再把执行环境改名为执行主机（`host`）——见 `03c-tools-pipeline.md` §7/§8/§9。逐版本变化见 `References/00-INDEX.md`。
+> API 以本地 SDK `@deepseek-ai/dsh-tools` **0.3.0-rc.3**（cordis **4.2.1**）为准。**0.2.1-rc.2** 一次大重构后，**0.2.3-alpha.3** 又把工具声明改为根注册表/每-Agent 注册表，**0.3.0** 再把执行环境改名为执行主机（`host`）——见 `03c-tools-pipeline.md` §7/§8/§9。逐版本变化见 `References/00-INDEX.md`。
 > 生产级参考实现：`packages/shell/tool-bash`（前台 + 后台 + 沙箱）、`packages/fs/tool-fs`（diff 卡片）、`packages/web/tool-web`（web 卡片）。
 
 ## 1. 最小形态

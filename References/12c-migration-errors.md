@@ -2,7 +2,7 @@
 
 > 本文件是错误自查清单的第 3/3 部分：**带版本标记的破坏性变更**——每条都写着「从哪个版本起变了」，细则见对应 References 篇目。
 > 0.2.0 ~ 0.2.2-rc.3 见 `12b-migration-errors.md`；**0.3.0 大版本**见 `12d-migration-errors.md`；通用设计错误见 `12-mistakes.md`；升级指南原文索引见 `13-upgrade-guides.md`。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 | 错误 | 修正 |
 |---|---|

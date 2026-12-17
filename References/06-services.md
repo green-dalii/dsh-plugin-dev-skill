@@ -1,8 +1,8 @@
 # 06 · 服务与依赖
 
-> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.0** + `@deepseek-ai/*` **0.3.0-rc.2**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
+> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.1** + `@deepseek-ai/*` **0.3.0-rc.3**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
 
-本文覆盖服务与依赖模型（§1-§5）与实践规则（§8）。事件系统与 Harness 常用事件速览见 06b-events.md。
+本文覆盖服务与依赖模型（§1-§5）、实践规则（§8）与 0.3.0-rc.3 的两处服务面变化（§9）。事件系统与 Harness 常用事件速览见 06b-events.md。
 
 > 本文件保留拆分前的章节编号：§6「事件系统」与 §7「Harness 常用事件速览」在 `06b-events.md`，故本文件从 §5 直接跳到 §8「实践规则」。
 
@@ -116,6 +116,43 @@ declare module '@deepseek-ai/cordis' {
 - 事件监听器也是 effect：`ctx.on()` 注册的监听器随插件卸载自动移除。
 - 清理只发信号不等待会留下孤儿进程：dispose 必须**达到完全停稳**（await 到工作真正结束），而不是只请求停止。
 - **0.2.3-alpha.2 seam 迁移**：`ctx.sessionQuery.inspectSession(sessionId, read, signal?)` 已移除（类型调用编译失败、无类型运行时 reject）；改用 `using observation = await ctx.sessionQuery.observeSession(sessionId, { signal })`，再读 `observation.projections?.values[key]`——live 与冷会话都算到日志末尾，无需 attach/resume；非 wire 状态一律经其属主服务读取（应同时登记 `12b-migration-errors.md` 迁移表）。同理 `ctx.subagentModelSelection.allowedRoutes()` 每次调用现算，服务不再注入 `sessions` / `sessionProjections`。
+
+## 9. 服务 API 的新面（0.3.0-rc.3）
+
+### 人工提问：Host 侧阻塞超时
+
+`ctx.userQuestions`（`@deepseek-ai/dsh-user-questions`）的 `ask()` 在 0.3.0-rc.3 起支持**阻塞超时**——不是「等多久」，是「到点就自己判负」：
+
+```ts
+const answer = await ctx.userQuestions.ask({
+  questions: [{ id: 'q1', question: '…' }],
+  agent,                 // 可选：必须是注册表里的**活实例**，否则 CALLER_NOT_LIVE
+  signal: exec.signal,
+  timeoutMs: 60_000,     // Host 侧阻塞超时；不传 = 无限等待
+})
+```
+
+- `timeoutMs` 与 `wait`（前台等待窗）**互斥**：请求类型 `AskUserQuestionRequest` 由 interface 改成 **union**（`wait` 与 `timeoutMs` 二选一），`AskUserQuestionRequestEvent` 同样改成 union。
+- 超时抛 `UserQuestionError` code **`ASK_TIMED_OUT`**（即使应答方无视取消，Host 侧竞速仍生效）；`timeoutMs` 不是 1 ~ 2_147_483_647 的安全整数则抛 **`BAD_TIMEOUT`**；无应答方仍是 **`NO_PROVIDER`**。
+- 倒计时由 **Host** 持有，**观察它不会暂停计时**：`watchTimeout(agent, id, signal)` 是流式远端方法，产出 `QuestionTimeoutEvent`（`{ remainingMs }` 或 `{ held: true }`）；`holdTimeout(agent, id)` **永久停用**该次超时但保留问题可答，返回布尔。
+- `id` 是 Host 发的 `QuestionTimeoutId`（品牌化字符串），随转发给应答方的问题一起到达；只有**属主 Agent** 能观察或停用它。
+- 超时关闭的问题**不进 Session 投影**。
+
+### 应用预览：覆盖层来源注册表
+
+`ctx.appCastOverlays`（0.3.0-rc.3 新增，由 `@deepseek-ai/dsh-app-cast` 提供）登记「谁在预览画面上画什么」：
+
+```ts
+const dispose = ctx.appCastOverlays.register({
+  key: 'my-overlay',                       // 每个 key 只有一个属主
+  watch(target, changed) {                 // target = { sessionId, windowId, documentId }
+    changed({ data: { label: 'x' }, rect: { x: 0, y: 0, width: 10, height: 10 } })
+    return () => { /* 取消订阅 */ }
+  },
+})
+```
+
+`changed(overlay | undefined)` 上报当前覆盖层与变化（含纯几何更新）；返回的 disposer **只撤自己**这一份来源与它的订阅。客户端侧对应 `app-cast.overlay` Slot。
 
 ---
 

@@ -3,15 +3,15 @@ name: dsh-plugin-dev-skill
 description: 指导任何 Agent 正确、高效、符合规范地开发 DeepSeek Harness（DSH）插件。涵盖 Tool（defineTool）、LLM 适配器、服务与依赖、事件系统、配置、打包发布，以及 Cordis 框架的心智模型、代码模板与验证清单。
 whenToUse: 当任务涉及为 DeepSeek Harness 编写/修改/调试插件（tool、LLM adapter、服务提供方、钩子、UI、协议桥等），编写或修改 cordis.yml / cordis.patch.yml / dsh.profile / dsh.bundle 配置，使用 dsh plugin 命令，或需要理解 ctx.tools、ctx.llm、ctx.agents、ctx.sessions 等服务与 tools/*、agent/*、session/event 等事件时，加载本技能。
 metadata:
-  version: 0.12.0
+  version: 0.13.0
   upstream: https://github.com/green-dalii/dsh-plugin-dev-skill
-  sdk-baseline: 0.3.0-rc.2
+  sdk-baseline: 0.3.0-rc.3
 ---
 
 # DeepSeek Harness Plugin Dev Skill
 
 > **本文件是索引与铁律，不是手册。** 操作手册正文在 `References/`（每篇都在 8,192 字符以内，可安全整篇读取）。
-> **SDK 基线**：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。所有 API 陈述以此为准。
+> **SDK 基线**：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。所有 API 陈述以此为准。
 > ⚠️ **载入后先执行 §1**，再开始干活。
 
 ## 0. 与 DSH 内置 `dsh-doc` 的分工（两者并存，不是替代关系）
@@ -23,7 +23,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | 查正在运行的 DSH 里某 Service / UI Slot 的**现役**签名；用现成工具管理**运行中 profile** 里的 bundle（`install_bundle`、启用停用、看 `application`/`warnings`）；连 MCP；写 agent preset | `dsh-doc`（创作模式下另有 `cordis_inspect` 活体探针；0.2.2-rc.4 起原 `cordis_inspect_list` / `cordis_inspect_query` 合并为它） |
 | **自己写/打包** bundle 与 `dsh plugin` 的安装语义、配置层顺序；离线 API 手册；可直接照抄的 TS 模板；跨版本「改了什么」累积清单；**非 DSH 宿主**（Claude Code / Codex / Cursor） | **本技能**（打包见 `07-publish.md` / `07b-publish-advanced.md`） |
 
-理由、`dsh-doc` 的设计取舍与完整分流表见 `References/13-upgrade-guides.md` §3。
+理由、`dsh-doc` 的设计取舍与完整分流表见 `References/13b-dsh-doc-division.md`。
 
 ## 1. 载入后第一件事：检查本技能是否最新（强制）
 
@@ -52,7 +52,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 10. **补丁整行替换 `config`**（不是深合并）：覆盖别层某行时，重述该行需要的**每一个**键。
 11. **Agent 只经 `ctx.agents` 创建/恢复**（0.3.0 起）：`ctx.agentLoop.createAgent/resume/createFromData` 已私有、`agent-loop` 的声明式 `agents:` 配置已退役——见 `02b-agent-lifecycle.md`。
 
-## 3. 版本演进（细节见 `12b` / `12c` / `12d` 与 `13-upgrade-guides.md`）
+## 3. 版本演进（细节见 `12b` / `12c` / `12d` / `12e` 与 `13-upgrade-guides.md`）
 
 | 版本 | 一句话 |
 |---|---|
@@ -62,7 +62,8 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | 0.2.2-alpha.3 ~ rc.3 | cordis **4.1.0**；错误契约重构（`dsh-error`、`LLM_FAILURE_CODES`、`ToolGuardDenial`、`ApprovalError`）；`Session.append` 批量重载；子代理全面具名；`ctx.officeKit` |
 | 0.2.2-rc.4 ~ 0.2.3-alpha.2 | cordis **4.2.0-alpha.1**；`cordis_inspect` 合并双探针；PTC 默认 scoped REPL、协议 5；`ctx.deepseekAuth` 统一凭据；系统消息改增量 section；`working_directory` / `create_worktree` 工具移除；`list_agents` 结果改形；Node 要求 `^24.22.3` |
 | 0.2.3-alpha.3 ~ alpha.4 | cordis **4.2.0-alpha.3**；executor 改根注册表（`setRoot`）、`when` 删除；Session 数据层三包拆分；cordis `emit` 错误隔离；pi-ai 1.8.0；`INVALID_TOOL_ARGUMENTS` |
-| **0.3.0-alpha.1 ~ rc.2（基线）** | cordis **4.2.0**；**Agent 创建统一走 `ctx.agents`**（工厂方法私有化、声明式 `agents:` 退役）；**状态注册搬进 `ctx.sessionData`**（State Map）、投影检查点方法删除；**执行环境改名执行主机**（`environment`→`host`、`dsh-exec-host*`）；PTC bootstrap 协议 **6** + `disableNodeApi`；pi-ai 1.9.0；`cua-bundle` / `deepseek-chat-import` / `client-ui-rewind` 退役。逐条见 `12d-migration-errors.md` |
+| 0.3.0-alpha.1 ~ rc.2 | cordis **4.2.0**；**Agent 创建统一走 `ctx.agents`**（工厂方法私有化、声明式 `agents:` 退役）；**状态注册搬进 `ctx.sessionData`**（State Map）、投影检查点方法删除；**执行环境改名执行主机**（`environment`→`host`、`dsh-exec-host*`）；PTC bootstrap 协议 **6** + `disableNodeApi`；pi-ai 1.9.0；`cua-bundle` / `deepseek-chat-import` / `client-ui-rewind` 退役。逐条见 `12d-migration-errors.md` |
+| **0.3.0-rc.3（基线）** | cordis **4.2.1**（只动版本号）；**根注册表行新增 `config.allow`**（按名白名单，未列名以 `UNKNOWN_TOOL` 失败）；**`working-directory-context` 新增 `config.required`**；**`ctx.userQuestions` 新增阻塞超时**（`timeoutMs` / `watchTimeout` / `holdTimeout`）；**新服务 `ctx.appCastOverlays`**；`ui-cua.enabled` 与 CUA `offerSkill` 默认值翻转。逐条见 `12e-migration-errors.md` |
 
 ## 4. 索引：任务 → 读哪篇
 
@@ -90,8 +91,9 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | `ctx` 上到底有哪些 API | `09b-cordis-ctx-api.md` |
 | 扩展模式与「功能 → 机制」映射 | `11-cookbook.md` |
 | 通用错误对照自查 | `12-mistakes.md` |
-| 版本破坏性变更对照（至 rc.3 / rc.4~alpha.4 / 0.3.0） | `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` |
-| 升级指南原文索引、官方链接、与 `dsh-doc` 的分工 | `13-upgrade-guides.md` |
+| 版本破坏性变更对照（按版本带分文件） | `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` / `12e-migration-errors.md` |
+| 升级指南原文索引与官方链接 | `13-upgrade-guides.md` |
+| 判断该用本技能还是上游内置 `dsh-doc` | `13b-dsh-doc-division.md` |
 | 开发流程四阶段、覆盖范围边界（UI / Schedule / 子代理 / Web 搜索） | `14-workflow-and-scope.md` |
 | 本技能自我更新流程（完整版） | `15-self-update.md` |
 | 论文《A Programming Paradigm for Spatiotemporal Composability》解读 | `10-spatiotemporal.md` |
@@ -103,6 +105,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 - [ ] 每个可调参数都在 `Config` 里，且 schema 能拒掉非法值
 - [ ] 所有注册都在 `ctx` 上或包在 `ctx.effect()` 里；卸载后无残留监听
 - [ ] 工具：`output.schema` 有规范值、`output.render` 是纯函数、`exec.signal` 被遵守
+- [ ] 工具可见性：根注册表 `config.allow` 里没列的名字会以 `UNKNOWN_TOOL` 失败（`03c` §9）
 - [ ] 事件：选对事件域，waterfall 观察者都调了 `next()`
 - [ ] 依赖写进 `inject`；去掉提供方后插件 `PENDING` 而非崩溃
 - [ ] 创建 Agent 走 `ctx.agents`；`handle.dispose()` 绑进 `ctx.effect()`

@@ -1,6 +1,6 @@
 # 03e · 执行主机（exec host）：`host` 取代 `environment`
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 > 0.3.0 把「工具执行环境」整族改名为**执行主机**。本篇覆盖工具侧契约、服务侧 seam 与 SSH 提供方的配置迁移。工具注册与根注册表见 `03c-tools-pipeline.md`；平台侧 seam 清单见 `08c-seams-platform.md`；迁移对照见 `12c-migration-errors.md`。
 

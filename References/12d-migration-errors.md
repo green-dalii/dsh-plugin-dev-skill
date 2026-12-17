@@ -1,7 +1,7 @@
 # 12d · 版本迁移错误（破坏性变更对照表：0.3.0-alpha.1 ~ 0.3.0-rc.2）
 
 > 本文件是错误自查清单的第 4/4 部分：**0.3.0 大版本**的破坏性变更。rc.4 ~ 0.2.3-alpha.4 见 `12c-migration-errors.md`；0.2.0 ~ 0.2.2-rc.3 见 `12b-migration-errors.md`；通用设计错误见 `12-mistakes.md`。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 > 源指南目录：`docs/upgrade-guide/v0.2.3-alpha.4/`（22 篇，对应 0.3.0-alpha.1 那次发布）、`v0.3.0-alpha.1/`、`v0.3.0-rc.1/`、`v0.3.0-rc.2/`——篇名索引见 `13-upgrade-guides.md`。
 
 ## Agent 创建与生命周期
@@ -56,7 +56,7 @@
 
 | 错误 | 修正 |
 |---|---|
-| 仍选 `@deepseek-ai/dsh-cua-bundle` | 0.3.0-rc.1 起该 bundle **退役**；改用 `@deepseek-ai/dsh-web-app/cua.patch.yml` + 内置插件设置里的 `ui-cua.enabled`（**默认 false**）。已装过该 bundle 的 profile 会在下次启动时自动改写 `package.json` |
+| 仍选 `@deepseek-ai/dsh-cua-bundle` | 0.3.0-rc.1 起该 bundle **退役**；改用 `@deepseek-ai/dsh-web-app/cua.patch.yml` + 内置插件设置里的 `ui-cua.enabled`（**0.3.0-rc.3 起默认 `true`**，此前为 `false`）。已装过该 bundle 的 profile 会在下次启动时自动改写 `package.json` |
 | 仍把 `@deepseek-ai/dsh-deepseek-chat-import` 当 bundle 选 | 0.3.0 起**bundle 角色移除**（包不再导出 `./cordis.patch.yml`）；`dsh-web-app` 默认挂该行，入口改到 Settings → General；要关掉就插 `- {id: deepseek-chat-import, disabled: true}` |
 | 用 `DeepseekChatImportRequest.archive`（字节） | 0.3.0 起改 **`archiveFd`**（文件描述符）；导入归档上限默认从 512 MiB 提到 **5 GiB**，行上新增 **`stagingDirectory`** |
 | 仍装 `@deepseek-ai/dsh-client-ui-rewind` | 0.3.0 起整包**删除**（含 `ctx.rewind`、`rewind` Remote 与撤回重做控件）；须从 `dsh.profile.bundles` / `dependencies`、`cordis.patch.yml`、`compatibility.json` 里清干净，否则启动失败 |

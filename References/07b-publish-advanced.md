@@ -1,6 +1,6 @@
 # 07b · 发布进阶：git 安装与表层组合包
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 本文覆盖从 GitHub 源码安装的构建脚本授权（§6）与表层组合包持有自己命令行（§7）。打包、profile 与安装基础见 07-publish.md。
 
@@ -62,7 +62,7 @@ allowBuilds:
 
 ## 10.1 dsh-v0.3.0-rc.2 打包/配置变更（0.3.0 大版本）
 
-**bundle 退役三连**：`@deepseek-ai/dsh-cua-bundle` → 内置插件设置 `ui-cua.enabled`（默认 false）；`@deepseek-ai/dsh-deepseek-chat-import` 失去 bundle 角色（包仍在、不再导出 `./cordis.patch.yml`，`dsh-web-app` 挂行，入口移到 Settings → General，要关就插 `- { id: deepseek-chat-import, disabled: true }`）；`@deepseek-ai/dsh-client-ui-rewind` **整包删除**（须从 `dsh.profile.bundles` / `dependencies`、`cordis.patch.yml`、`compatibility.json` 清干净，否则 profile 加载失败）。
+**bundle 退役三连**：`@deepseek-ai/dsh-cua-bundle` → 内置插件设置 `ui-cua.enabled`（**0.3.0-rc.3 起默认 true**，此前 false）；`@deepseek-ai/dsh-deepseek-chat-import` 失去 bundle 角色（包仍在、不再导出 `./cordis.patch.yml`，`dsh-web-app` 挂行，入口移到 Settings → General，要关就插 `- { id: deepseek-chat-import, disabled: true }`）；`@deepseek-ai/dsh-client-ui-rewind` **整包删除**（须从 `dsh.profile.bundles` / `dependencies`、`cordis.patch.yml`、`compatibility.json` 清干净，否则 profile 加载失败）。
 
 **执行主机包族改名**：`dsh-environment` / `-local` / `-ssh` / `-ssh-config` → **`dsh-exec-host` / `-local` / `-ssh` / `-ssh-config`**；`dsh-tool-environment` → **`dsh-tool-exec-host`**；`dsh-client-ui-environment` → **`dsh-client-ui-exec-host`**；`dsh-fs-env` → **`dsh-fs-exec-host`**。旧包**已不存在**，profile 里的旧行必须改名。
 
@@ -71,6 +71,13 @@ allowBuilds:
 **PTC bootstrap 协议升 6**：自定义 `launch.bootstrapPath` 与单独安装的 `dsh-ssh` 辅助**不会**随宿主升级，必须换成同版本产物，否则报 `bootstrap protocol mismatch`。详见 `03d` §4。
 
 **新增行**：`@deepseek-ai/dsh-working-directory-context`（排在 `dsh-working-directory` 之后）与必需的 `sessionData` 提供方 `@deepseek-ai/dsh-session-data-persisted`（排在 `dsh-session-projection` 之前）。
+
+## 10.2 dsh-v0.3.0-rc.3 打包/配置变更（补丁轮）
+
+- **根注册表行可带配置**：`tool-registry-native` 行新增 `config.allow`（按名白名单），上游内置 `chat` preset 就是靠它把工具收成 `web_search` / `web_fetch` 两个的；被排除的名字以 `UNKNOWN_TOOL` 失败。见 `03c` §9。
+- **`working-directory-context` 行新增 `config.required`**（默认 `true`）；设 `false` 后目录上下文行归为可选运行时上下文，配合 persona 的 `includeRuntimeContext: false` 生效。见 `04` §10。
+- **`ui-cua.enabled` 默认值翻转**：`false` → **`true`**（插件在 macOS / Windows 默认加载）。自定义 profile 想关掉必须显式写 `enabled: false`。
+- 逐条迁移表见 `12e-migration-errors.md`。
 
 
 ---

@@ -1,6 +1,6 @@
 # 09 · Cordis 入门与 ctx API 速查
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 >
 > 精简提炼自 reference/cordis-primer、reference/cordis-api/*（context/events/fiber/registry/service/inherited）。ctx API 与分发模式已逐条对照本地 `@deepseek-ai/cordis` **4.1.0** 类型定义核实。
 >
@@ -8,7 +8,7 @@
 > - **`Fiber.update()` 返回类型 `void` → `Awaitable<void>`**：loaded 路径会 `return fiber.restart()` / `task`，所以**可以直接 `await fiber.update(cfg)`**（见 §7）。
 > - **`LoggerLevel` 数值重排**：`ERROR=0` / **`WARN=1`** / **`INFO=2`** / `DEBUG=3`（4.0.x 是 `INFO=1` / `WARN=2`）。按数字下标比大小的 exporter 会静默错位——请用枚举名比较。
 > - **`internal/update` 监听器签名收窄**：`(config, noSave, next)` → **`(config, next)`**；`noSave` 仍是 `Fiber.update()` 的第二个实参，但不再传给监听器。
-> - **4.2.0（稳定版）复核**：以上三点 API 与 ctx/分发模式仍保留；`4.2.0-alpha.2` 起 `emit` 错误隔离与监听器移除快照的新语义见 `06b-events.md` §6。cordis `4.2.0-alpha.3 → 4.2.0` 只动了版本号，`vendor/cordis/src` 九个文件与 alpha.4 标签逐字节相同。
+> - **4.2.0（稳定版）/ 4.2.1 复核**：以上三点 API 与 ctx/分发模式仍保留；`4.2.0-alpha.2` 起 `emit` 错误隔离与监听器移除快照的新语义见 `06b-events.md` §6。cordis `4.2.0-alpha.3 → 4.2.0` 只动了版本号（`vendor/cordis/src` 九个文件与 alpha.4 标签逐字节相同）；`4.2.0 → 4.2.1`（DSH `0.3.0-rc.3` 随附）同样**只动版本号**，`vendor/cordis/src` 无任何改动。
 >
 > 其余为内部重构（`symbols.caller` 新增；reflect 条目由 `fiber` 改为 `ctx` 并新增 `dependents` / `release` / `isolate`；hook 表改用无原型对象；`Context.baseUrl` 类型放宽为 `string | undefined`），普通插件无需改代码。
 >

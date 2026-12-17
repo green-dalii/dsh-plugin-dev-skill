@@ -1,8 +1,8 @@
 # 00b · 上游重命名术语对照表
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
-> 「上游把什么改名了，我该写什么」的单页速查。破坏性变更的**完整对照**见 `12b-migration-errors.md`、`12c-migration-errors.md`、`12d-migration-errors.md`；源指南索引见 `13-upgrade-guides.md`。
+> 「上游把什么改名了，我该写什么」的单页速查。破坏性变更的**完整对照**见 `12b` / `12c` / `12d` / `12e` 系列；源指南索引见 `13-upgrade-guides.md`。
 
 | 旧 | 新 | 说明 |
 |---|---|---|
@@ -14,8 +14,8 @@
 | `e2b` / `fs-e2b` / `subprocess-e2b` / `ctx.e2b` | **SSH 家族** | 0.2.0 移除 E2B，远程能力改由 `ssh` / `fs-ssh` / `subprocess-ssh` / `sandbox-ssh` 承担 |
 | `cordis-plugin-hmr` | **`dsh-hmr`** | 插件包改名；`ctx.hmr` 仍可用 |
 | `preset/agent-presets` | **`preset/agent-preset` + `preset/agent-preset-registry`** | 0.2.0 拆包 |
-| `dsh-tools` 的 `mode` / `presentAs()` / executor 插件 | **根注册表插件** | rc.2 删 mode；alpha.3 删 executor 包，改 `dsh-tool-registry-*` |
-| assemble 工具数组 / `register(tool,{when})` | **每-Agent 注册表 + `guidance`** | rc.2 起不携带数组；alpha.3 删 `when` |
+| `dsh-tools` 的 `mode` / `presentAs()` | **根注册表插件** | rc.2 删 mode；alpha.3 改用 `dsh-tool-registry-*` |
+| assemble 工具数组 | **每-Agent 注册表 + `guidance`** | rc.2 起不携带数组；alpha.3 删 `when` |
 | `ctx.sessionProjections.register(def)` 返回 disposer | **`Promise<ProjectionHandle<S>>`** | 0.2.1-rc.2 起返回 thenable（`instanceof Promise` 为 `false`），须 await 并持有 handle |
 | `dsh-app-boot` bundle 清单导出 | **`dsh-official-bundles`** | rc.2 迁包（`initProfile` 仍在 app-boot） |
 | `dsh-tool-subagent` 的 `modelSelectionSettings` | **`modelSelection`** | 0.2.1-rc.1 改名；模型发现另需 `modelDiscovery: true` |
@@ -28,7 +28,7 @@
 | `@deepseek-ai/dsh-llm` 的 `HarnessError` | **`@deepseek-ai/dsh-error`** | 0.2.2-rc.3 起单独成包，`dsh-llm` 再导出同一个类 |
 | `Session.append(type, data)` | **另加数组重载** | rc.3 起；替身须实现两重载 |
 | `LoggerLevel` 的 `INFO=1` / `WARN=2` | **`WARN=1` / `INFO=2`** | cordis 4.1.0 数值重排；按枚举名比较，勿按下标 |
-| `Fiber.update()` 返回 `void` | **返回 `Awaitable<void>`** | cordis 4.1.0 起；4.2.0 仍成立 |
+| `Fiber.update()` 返回 `void` | **返回 `Awaitable<void>`** | cordis 4.1.0 起；4.2.1 仍成立 |
 | `cordis_inspect_list` / `_query` | **`cordis_inspect({ query })`** | rc.4 起合并 |
 | `create_worktree` / `working_directory` | **`enter_worktree`** / 删除 | rc.4 起 |
 | `ctx.profileContext.overlays` | **`overlayPaths`** | 0.2.2-rc.4 起改为 `readonly string[]` |
@@ -67,7 +67,7 @@
 | `SubagentProvider.prepareContinuable()` / `ContinuableCreate*` | **`readonly continuable = true`** + `inheritsParentContext` | **0.3.0** |
 | `childSessionMeta(parent, depth, isSeeded, preset)` | **`childSessionMeta(parent, depth, preset)`** | **0.3.0** 去掉 `isSeeded`；改用 `meta.isSeeded: true` |
 | PTC bootstrap 协议 **5** | **协议 6** | **0.3.0**；携带 `ProgramBootData.disableNodeApi?: boolean` |
-| `@deepseek-ai/dsh-cua-bundle` | **（退役）** | **0.3.0-rc.1**；改 `dsh-web-app/cua.patch.yml` + `ui-cua.enabled`（默认 false） |
+| `@deepseek-ai/dsh-cua-bundle` | **（退役）** | **0.3.0-rc.1**；改 `dsh-web-app/cua.patch.yml` + `ui-cua.enabled`（**rc.3 起默认 true**） |
 | `@deepseek-ai/dsh-deepseek-chat-import` 作为 bundle | **（bundle 角色移除）** | **0.3.0**；`dsh-web-app` 默认挂行；`archive` → `archiveFd` |
 | `@deepseek-ai/dsh-client-ui-rewind` | **（整包删除）** | **0.3.0**；含 `ctx.rewind` 与 `rewind` Remote |
 | `@deepseek-ai/dsh-agent-tool-presentation` | **（Deprecated）** | **0.3.0**；用 `dsh-tool-registry-native` / `-ptc` |

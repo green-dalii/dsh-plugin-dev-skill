@@ -1,6 +1,6 @@
 # 04 · 插件配置与 Schemastery
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.2**（cordis **4.2.0**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
 
 > 精简提炼自 develop/basic/config、cordis-tutorial 第 5 章。
 
@@ -128,6 +128,17 @@ export function apply(ctx: Context, config: Config) {
 ## 9. DeepSeek 网页搜索默认（0.2.3-alpha.2）
 
 base 组合不再固定 `web.searchProvider: deepseek-search-api`；`dsh-web` 按路由选 provider：`deepseek-official` / `deepseek-account` → `deepseek-official` provider（发一次辅助 Messages 请求，并向 Session 日志追加 `web/deepseek-search-llm-request`）。端点链：`web-search-deepseek.baseURL` → `$DEEPSEEK_SEARCH_BASE_URL` → `https://api.deepseek.com/anthropic/v1`；key 走 `web-search-deepseek.apiKeyEnv`（默认 `DEEPSEEK_API_KEY`）。环境变量 `DSH_WEB_SEARCH_PROVIDER` 可覆盖；UI 菜单新增 **Automatic**，未存任何选择时为默认。显式在组合/profile 里设 `web.searchProvider` 的行为不变。
+
+## 10. 两个新的「可见性」配置面（0.3.0-rc.3）
+
+| 插件 | 字段 | 默认 | 作用 |
+|---|---|---|---|
+| `@deepseek-ai/dsh-tool-registry-native` | `allow: string[]` | 省略 = 全部可见 | 根注册表按**名**限权，被排除的名字以 `UNKNOWN_TOOL` 失败（见 `03c` §9） |
+| `@deepseek-ai/dsh-working-directory-context` | `required: boolean` | `true` | `false` 时 `Current working directory:` 上下文行归为**可选**运行时上下文 |
+
+`required` 的确切语义：上下文条目注册时带 `required` 标记，**可选**条目在「作用域抑制可选运行时上下文」时被剔除，**必需**条目保留。抑制由 **`@deepseek-ai/dsh-persona` 的 `includeRuntimeContext: false`** 触发（它调 `ctx.systemPrompt.suppressRuntimeContext()`）；`@deepseek-ai/dsh-system-prompt` 自己的同名配置是全局版本。
+
+另外：**在作用域内**挂 `working-directory-context` 且 `required: false` 时，该行**不再装另一个请求前目录校验监听器**（Host 行的校验仍在），并以 `required: false` 覆盖同名上下文条目；卸载这行即恢复 Host 条目。上游内置 Chat preset 用的正是「Host 行保留 + preset 内 `required: false` + persona `includeRuntimeContext: false`」这一组合。
 
 ---
 
