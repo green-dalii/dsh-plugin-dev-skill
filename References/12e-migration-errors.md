@@ -1,7 +1,7 @@
 # 12e · 版本迁移错误（破坏性变更对照表：0.3.0-rc.3 补丁轮）
 
-> 本文件是错误自查清单的第 5/5 部分：**0.3.0-rc.3** 这一补丁轮的变化。0.3.0 大版本本身见 `12d-migration-errors.md`；rc.4 ~ 0.2.3-alpha.4 见 `12c`；0.2.0 ~ 0.2.2-rc.3 见 `12b`；通用设计错误见 `12-mistakes.md`。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> 本文件是错误自查清单的第 5 篇：**0.3.0-rc.3** 这一补丁轮的变化。0.3.0 大版本本身见 `12d-migration-errors.md`；rc.4 ~ 0.2.3-alpha.4 见 `12c`；0.2.0 ~ 0.2.2-rc.3 见 `12b`；通用设计错误见 `12-mistakes.md`。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 > 源指南目录：`docs/upgrade-guide/v0.3.0-rc.2/`（rc.2 标签下 1 篇，rc.3 标签下 4 篇，新增 `chat-tools` / `computer-use-skill` / `cua-default-enabled`）——篇名索引见 `13-upgrade-guides.md`，原文总目录：https://github.com/deepseek-ai/deepseek-harness/tree/master/docs/upgrade-guide 。
 
 rc.3 不是 API 大改：**`ctx.agents`、`ctx.sessionData`、执行主机、PTC 协议 6 全部保持 rc.2 形态**（源码 diff 逐包核对过）。cordis `4.2.0 → 4.2.1` **只动了版本号**，`vendor/cordis/src` 无改动。

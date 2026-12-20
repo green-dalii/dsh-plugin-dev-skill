@@ -1,6 +1,6 @@
 # 02b · Agent 生命周期：`ctx.agents` 创建、恢复与销毁
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 本篇覆盖 0.3.0 起「Agent 创建统一走 `ctx.agents`」的全部契约。插件形态见 `02-plugin-basics.md`；会话与状态层见 `08d-session-state-and-scopes.md`；迁移对照见 `12c-migration-errors.md`。
 

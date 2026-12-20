@@ -1,6 +1,6 @@
 # 01 · DSH 架构总览
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 精简提炼自官方文档（guide + develop/basic/publish + CLI 参考 + architecture）。目标：建立“DSH 是什么、插件如何被加载与组合”的整体地图。
 
@@ -107,7 +107,7 @@ profile 目录含：`package.json`（树外插件依赖 + `dsh.profile` manifest
 - **步骤**是一次模型请求加上它调用的工具；**轮次**包含零个或多个步骤，在领取首条输入之前打开、在不再欠下任何工作时关闭。
 - `agent/pre-step`、`llm/stream` 与三个 `tools/*` 事件是 **waterfall**（监听器必须调用 `next()` 才委托下去）；`agent/turn-stopping` 是 **serial**（无 `next()`，会停止轮次）。**`agent/request` 自 0.2.1-rc.1 起不再公开**（降级为未声明事件），**0.3.0 起明确弃用、不要新增监听者**。
 - 模型可见即已记录：抵达模型请求的一切都必须能从会话日志重建。新增模型可见输入需要一个会话事件，或用 `agent.inject()` 落到下一次获准请求。
-- 新行为的归属位置以官方 architecture 的映射表为准；实验性 `ctx.agentTeams` 是显式启用的协作 seam。
+- 新行为的归属位置以官方 architecture 的映射表为准；实验性 `ctx.agentTeams` 是显式启用的协作 core 服务（持久 roster、peer mailbox、任务 DAG）。
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/verify.sh — 跑本仓库的基线复核：版本三处一致 / URL 200 / SKILL frontmatter 合法 /
-#                    阅读预算（单文件 ≤ 8192 字符）与索引完整性。
+#                    阅读预算（单文件 ≤ 8192 字符）、索引完整性、基线声明一致与跨文件引用完整。
 # 用途：
 #   - 本地发版前最后一步；
 #   - 让任何 Agent 在怀疑 SKILL.md 与官方 DSH 不一致时，可用此脚本在几秒内复核。
@@ -8,7 +8,8 @@
 # 不做：tsc --strict（DSH SDK 是私有 npm 包，不能在 CI 公开节点上无副作用地安装）；
 #       该检查留作本地（见 CONTRIBUTING.md §开发与验证）。
 #
-# 设计：所有检查默认跑；用环境变量关闭：SKIP_URLS=1 / SKIP_FRONT=1 / SKIP_VERSION=1 / SKIP_BUDGET=1。
+# 设计：所有检查默认跑；用环境变量关闭：
+#       SKIP_URLS=1 / SKIP_FRONT=1 / SKIP_VERSION=1 / SKIP_BUDGET=1 / SKIP_BASELINE=1。
 # 退出码：0 = 全绿；非 0 = 有失败项。
 # macOS bash 3.12 兼容（不用 mapfile / 不用 bashisms）。
 
@@ -153,7 +154,46 @@ if [ "${SKIP_BUDGET:-0}" != "1" ]; then
   fi
 fi
 
-# ---------- 5. 收尾 ----------
+# ---------- 5. 基线声明一致 + 跨文件引用完整 ----------
+# 每篇 References 都必须在开头声明当前 SDK 基线（与 SKILL.md metadata.sdk-baseline 相同），
+# 否则某篇会悄悄停留在旧基线上而没人发现。
+# 同时检查「活文档」里提到的每个 References 文件都真实存在；CHANGELOG.md 是历史台账，
+# 里面记录的是过去版本的文件名，不纳入此项。
+if [ "${SKIP_BASELINE:-0}" != "1" ]; then
+  echo "==[5] baseline declaration + cross-reference integrity =="
+  SDK_BASE_REF=$(grep -m1 '^  sdk-baseline:' SKILL.md | sed 's/.*sdk-baseline: *//' | tr -d '[:space:]')
+  if node -e '
+    const fs=require("fs");
+    const path=require("path");
+    let ok=true;
+    const skill=fs.readFileSync("SKILL.md","utf8");
+    const base=(skill.match(/^  sdk-baseline:\s*(.+)$/m)||[])[1];
+    if(!base){console.error("SKILL.md metadata.sdk-baseline missing");ok=false}
+    const refs=fs.readdirSync("References").filter(f=>f.endsWith(".md"));
+    for(const f of refs){
+      const head=fs.readFileSync(path.join("References",f),"utf8").split("\n").slice(0,6).join("\n");
+      if(base!==undefined && !head.includes(base)){
+        console.error("References/"+f+" does not declare baseline "+base);ok=false;
+      }
+    }
+    const live=["SKILL.md","README.md","README.zh-CN.md","AGENTS.md","CONTRIBUTING.md",...refs.map(f=>"References/"+f)];
+    const nameRe=/\b\d\d[a-z]?-[a-z0-9-]+\.md\b/g;
+    for(const f of live){
+      if(!fs.existsSync(f))continue;
+      const t=fs.readFileSync(f,"utf8");
+      for(const m of new Set(t.match(nameRe)||[])){
+        if(!refs.includes(m)){console.error(f+" points at missing References/"+m);ok=false}
+      }
+    }
+    process.exit(ok?0:1);
+  ' 2>&1; then
+    green "✓ every Reference declares baseline $SDK_BASE_REF; no dangling cross-references"
+  else
+    red "✗ baseline declaration / cross-reference check failed (see node output above)"; fail=1
+  fi
+fi
+
+# ---------- 6. 收尾 ----------
 echo
 if [ "$fail" -eq 0 ]; then
   green "verify.sh: ALL GREEN"

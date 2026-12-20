@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-20
+
+SDK 基线由 `dsh-v0.3.0-rc.3` 升到 `dsh-v0.3.0-rc.4`。rc.4 是**纯版本号发布**：450 个 `package.json` 只改 `version`（`0.3.0-rc.3 → 0.3.0-rc.4`），**没有任何依赖、配置或接口变更**——cordis 仍 **4.2.1**（`vendor/` 逐文件 diff 为空）、pi-ai 仍 1.9.0；`docs/` 零 diff，**上游这一轮没有新增升级指南**（不存在 `docs/upgrade-guide/v0.3.0-rc.3/` 目录）。全 `ctx.*` 服务、`defineTool` 契约、事件与错误码事实继续有效，本轮没有为它改写任何既有规则。
+
+### 变更
+
+- **新增 `12f-migration-errors.md`**：rc.4 补丁轮迁移表。rc.4 唯一的实质源码改动——`bash` 工具在定义返回后把 `parameters.required` 覆写为 `['description', 'command']`，而 `defineTool` 闭包内的校验仍用未覆写的那份 schema：**`description` 模型侧必填、执行侧可省**（传空串才抛 `ToolArgsError`）。`03-tools.md` §3 补「模型必填、执行可省」手法一条。
+- `13-upgrade-guides.md` 补 rc.4 目录行（0 篇）与 release notes 一句；`13` 的目录索引补齐此前遗漏的 `v0.1.7-rc.2/`、`v0.2.1-alpha.1/`、`v0.2.2-rc.2/` 三处（均真实存在），并注明 `0.2.1-alpha.5`、`0.2.1-rc.5` 两次发布**没有**指南目录。
+- `References/` 由 34 篇增至 **35 篇**；`SKILL.md` §3 版本表新增 rc.4 行、§4 路由补 `12f`。
+
+### 修正（对照 rc.4 源码复核）
+
+- **Seam 角色 13 处错标**：按上游生成表 `docs/capability-seams.md` 改正——`ctx.subagentModelSelection`→core；`ctx.execHosts`→seam；`ctx.toolExecHosts`、`ctx.translator`、`ctx.cotTranslation`、`ctx.actionCards`、`ctx.forgePanel`、`ctx.forgeSession`、`ctx.liveshareShares`、`ctx.pluginRecommendations`→service；`ctx.workingDirectory`、`ctx.worktrees`、`ctx.forge`→seam。补表规模说明：上游 **140 行 / 139 个顶层 `ctx.*` 键**，本目录只收常用 74 个（原「110 项」已过时）。
+- **`ctx.subagents.start` → `ctx.subagents.startActivation({ cwd, … })`**：`start` 早在 0.2.1-alpha.1 就被 `startActivation` 取代，4 处陈旧方法名一并更正。
+- **`ctx.ptcRuntime` 的唯一随附实现是 `ptc-runtime-node`**：删去「实验性 Python 提供方」的旧说法（与 `03d` 自相矛盾）。
+- **版本号标注改为「实际落地版本」**：`12c` 全表 29 行按源码复核重标（例如 `session-store` 拆分、`ToolCallParent`、`reportStateLoss`、`feedback/committed` 是 **0.2.3-alpha.4** 而非 alpha.3；root 注册表与 `INVALID_TOOL_ARGUMENTS` 是 **alpha.3** 而非 alpha.2；`scoped-repl`、`imageTargetBytes` 是 **0.2.3-alpha.1** 而非 rc.5；Node pin 是 **alpha.2** 而非 alpha.1；`workspace-write` 边界与 `web.searchProvider` 是 **rc.5** 而非 rc.4；`create_worktree` / `working_directory` 删除实际落地 **alpha.1**）；`12b` 的 `officeKit` 改名改为 **0.2.2-rc.2**；`12d` 与 `14` 的 `cua-bundle` 退役改为 **0.3.0-rc.2**；`14` 的 Schedule 重构改为 **0.2.2-alpha.3**、UI 改名区间改为 0.2.1-rc.3 ~ 0.2.2-alpha.3。`12c` 顶部补「版本号怎么读」一条。
+- **Cordis 继承事件订正**：删去不存在的 `exit(signal)` 与 `hmr/config-update-failed`，补 `internal/commit`、`loader/volatile-update`（均见 `vendor/cordis` 源头）。
+- `11-cookbook.md` 工作流引擎改为 `workflow-ptc`（`workflow-worker-thread` 已不存在）；`01-dsh-architecture.md` 的 `ctx.agentTeams` 角色表述改为 core 服务。
+- **README 硬错误清理**：参考文档数（32/25/34 混用 → 35）、铁律条数（10 → 11）、`cordis_inspect_*` 旧工具名（→ `cordis_inspect`）、「110-service seam 目录」、`12b` 版本带标注（「至 rc.3」→「0.2.0 ~ 0.2.2-rc.3」）与 0.2.2-rc.4 ~ 0.2.3-alpha.4 的版本带写法。
+
+### 元数据
+
+- `VERSION` / `metadata.version` / `CHANGELOG` 同步到 **0.14.0**；`metadata.sdk-baseline` → **0.3.0-rc.4**；README 双语徽章、文件树与基线链接同步。
+- `scripts/verify.sh` 新增 **[5] 基线声明 + 跨文件引用** 检查（每篇 References 开头必须声明与 `metadata.sdk-baseline` 相同的基线；活文档里提到的每个 `References/*.md` 都必须存在），可用 `SKIP_BASELINE=1` 关闭。`AGENTS.md` 的检查清单与「11 条铁律」同步。
+
+
 ## [0.13.0] - 2026-12-17
 
 SDK 基线由 `dsh-v0.3.0-rc.2` 升到 `dsh-v0.3.0-rc.3`（cordis **4.2.0 → 4.2.1**），逐篇消化上游 `docs/upgrade-guide/v0.3.0-rc.2/` 目录在 rc.3 标签下新增的 3 篇（`chat-tools` / `computer-use-skill` / `cua-default-enabled`）与源码 diff。cordis `4.2.0 → 4.2.1` **只动版本号**（`vendor/cordis/src` 无改动），cordis 4.1.0 / 4.2.0-alpha.1 / 4.2.0 的 API 事实继续有效。rc.3 不是 API 大改：`ctx.agents`、`ctx.sessionData`、执行主机、PTC bootstrap 协议 6 全部保持 rc.2 形态（逐包 diff 核对）。

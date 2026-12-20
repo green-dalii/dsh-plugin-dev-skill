@@ -20,11 +20,13 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
    not the `main` branch URL, to avoid raw.githubusercontent.com CDN cache lag right after a release.
 2. **State the SDK baseline**: every API statement in `SKILL.md` and `References/` is verified
    against the version pair `metadata.sdk-baseline` (in `SKILL.md` frontmatter) and `cordis`
-   at the version shipped by that baseline (currently `4.2.1`; the `4.1.0`/`4.2.0-alpha.1`/`4.2.0-alpha.3`/`4.2.0` API facts remain valid — cordis `4.2.0-alpha.3 → 4.2.0` and `4.2.0 → 4.2.1` only bumped the version number). If you write a code template, target that pair.
+   at the version shipped by that baseline (currently `4.2.1`; the `4.1.0`/`4.2.0-alpha.1`/`4.2.0-alpha.3`/`4.2.0` API facts remain valid — cordis `4.2.0-alpha.3 → 4.2.0` and `4.2.0 → 4.2.1` only bumped the version number, and `0.3.0-rc.4` shipped the same `4.2.1` with a byte-identical `vendor/`). If you write a code template, target that pair.
 3. **Run `bash scripts/verify.sh`** before claiming a change is complete. It checks:
    - `SKILL.md` YAML frontmatter is legal (kebab-case `name`, `description`, full `metadata`),
    - the version triple `VERSION` / `SKILL.md` `metadata.version` / `CHANGELOG.md` heading
-     agrees,
+     agrees, and the README badges match it,
+   - every `References/*.md` declares the same SDK baseline as `metadata.sdk-baseline`,
+   - every `References/*.md` named anywhere in the repo exists (no dangling cross-references),
    - official docs URLs return 200 (with CDN retry),
    - `SKILL.md` and every `References/*.md` is at most **8,192 characters**, and `SKILL.md`
      routes to exactly the files present under `References/`.
@@ -74,7 +76,7 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
    matching `References/12*-migration-errors.md` table (open a new `12x` file when the
    upstream release opens a new version band); reference the upstream guide by URL in
    `References/13-upgrade-guides.md`. Add to `SKILL.md` only if the rule belongs in the
-   ten invariants or the routing table.
+   eleven invariants or the routing table.
 5. **Verify**: `bash scripts/verify.sh` must pass before declaring the sync done.
 
 ## Design decisions
@@ -91,7 +93,7 @@ Recorded here so they survive across releases; CHANGELOG.md only logs *what* cha
   routes to `references/`, and their architecture note (`2026-09-21-creator-skills-progressive-
   disclosure`, archived) cites this exact 8192-character threshold as the reason to move
   recipes out of the leading file. Consequences: `SKILL.md` now carries only routing rules,
-  the ten invariants, a version-evolution summary, a task→file index and a pre-delivery
+  the eleven invariants, a version-evolution summary, a task→file index and a pre-delivery
   checklist; `References/` grew from 12 to 25 numbered docs, split rather than rewritten
   (`03`/`03b`/`03c`, `05`/`05b`, `06`/`06b`, `07`/`07b`, `08`/`08b`/`08c`, `09`/`09b`, plus
   new `12`/`12b`/`13`/`14`/`15`). `scripts/verify.sh` gates the budget so it cannot regress.

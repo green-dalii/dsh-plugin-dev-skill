@@ -1,4 +1,4 @@
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 # 03d · PTC 模式与运行时细节（`ctx.ptcRuntime` / `run_code`）
 

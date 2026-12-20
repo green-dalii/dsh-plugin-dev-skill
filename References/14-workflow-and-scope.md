@@ -1,6 +1,6 @@
 # 14 · 开发流程与覆盖范围边界
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 本文件给两件事：① 一个 Agent 从侦察到交付的**四阶段流程**（照着走即可）；② 本技能**做什么 / 不做什么**的边界，
 > 以及边界外那些变化最快的宿主侧改名（UI、Schedule、子代理、Web 搜索）。
@@ -53,7 +53,7 @@
 
 - **Session 面板活动 API 改名**：`ctx.sessionActivities`（`SessionActivities.registerSource`）→ **`ctx.sessionPanelActivities`**（`SessionPanelActivities.register`）；类型 `SessionActivitySource` → `SessionPanelActivity`，`SessionActivityStatus` → `SessionPanelActivityItemStatus`，条目形状改为 `SessionPanelActivityItem`。`@deepseek-ai/dsh-client-ui-session-panel/client` 同时**删掉**一批内部面板/区块组件 prop 的再导出（`SessionPanelProps`、`SessionPanelInjected`、`SessionPanelToggleProps`、`SessionIsland*`、`EnvironmentSectionProps` 等），`ui-jobs` 的 `JobsSectionProps` / `ui-agent-team` 的 `TeamBoardProps` / `TeamProgressProps` 也删。
 - **Forge seam**：`ForgeFailure['code']` 与 `ForgeReadiness['state']` 新增 `'tool-missing'`（机器上找不到 `gh` / `glab`），**穷举 switch 会编译不过**；`ForgeViewerQuery` 新增三个必填字段 `state` / `order` / `author`，`ChangeRequestSummary` 新增必填 `state` 与 `createdAt`，`forgePanel.reviewLists` 改收 `{ repository, states, order, author }`。
-- **Computer Use 改为内置插件设置**（rc.1）：`@deepseek-ai/dsh-cua-bundle` 退役，包从 `packages/experimental/` 移到 `packages/computer-use/`（旧目录残留的原生构建产物会让 `make clean` 停住）。
+- **Computer Use 改为内置插件设置**（rc.2）：`@deepseek-ai/dsh-cua-bundle` 退役，包从 `packages/experimental/` 移到 `packages/computer-use/`（旧目录残留的原生构建产物会让 `make clean` 停住）。
 - **CUA 行为变化**：`app-cast` 的 `frameRate` 默认 **30 → 15**；macOS `recentActivityWindowMs` 默认 60000 → 30000 ms；Windows 桌面动作可能返回 `USER_ACTIVE` / `DESKTOP_QUEUE_TIMEOUT` / `INPUT_GAP_TIMEOUT`，`inputGap.show` 默认 `"off"`。**rc.3 起**：`ui-cua.enabled` 默认 **true**（插件在 macOS/Windows 默认加载，`cua` / `cua_run_code` 与窗口预览随之可用）；CUA 提供方 `offerSkill` 默认 **true**（内置 `computer-use` skill 盖住同一层的同名自定义 skill）；新增 `approvalTimeoutMs`（默认 30000 ms，`false` 不过期）。
 - **Client / Web UI 跳过（保持 SKIP）**：`client-ui-rewind` 整包删除（含 `ctx.rewind` 与 `rewind` Remote）；其余 Client-UI 篇目按原设计决策只登记篇名。
 

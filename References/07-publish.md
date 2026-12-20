@@ -1,6 +1,6 @@
 # 07 · 打包与安装插件
 
-> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.3.0-rc.3 修订。
+> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.3.0-rc.4 修订。
 
 ## 1. 两个概念：组合包（bundle）与 profile
 

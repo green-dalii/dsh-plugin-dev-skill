@@ -1,6 +1,6 @@
 # 06 · 服务与依赖
 
-> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.1** + `@deepseek-ai/*` **0.3.0-rc.3**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
+> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.1** + `@deepseek-ai/*` **0.3.0-rc.4**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
 
 本文覆盖服务与依赖模型（§1-§5）、实践规则（§8）与 0.3.0-rc.3 的两处服务面变化（§9）。事件系统与 Harness 常用事件速览见 06b-events.md。
 

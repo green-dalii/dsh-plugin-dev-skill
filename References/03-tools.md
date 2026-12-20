@@ -1,7 +1,7 @@
 # 03 · 工具开发完整参考（defineTool）
 
 > 精简提炼自 develop/basic/tool、reference/cookbook/adding-a-tool、reference/subsystems/tools、reference/tool-execution-pipeline。
-> API 以本地 SDK `@deepseek-ai/dsh-tools` **0.3.0-rc.3**（cordis **4.2.1**）为准。**0.2.1-rc.2** 一次大重构后，**0.2.3-alpha.3** 又把工具声明改为根注册表/每-Agent 注册表，**0.3.0** 再把执行环境改名为执行主机（`host`）——见 `03c-tools-pipeline.md` §7/§8/§9。逐版本变化见 `References/00-INDEX.md`。
+> API 以本地 SDK `@deepseek-ai/dsh-tools` **0.3.0-rc.4**（cordis **4.2.1**）为准。**0.2.1-rc.2** 一次大重构后，**0.2.3-alpha.3** 又把工具声明改为根注册表/每-Agent 注册表，**0.3.0** 再把执行环境改名为执行主机（`host`）——见 `03c-tools-pipeline.md` §7/§8/§9。逐版本变化见 `References/00-INDEX.md`。
 > 生产级参考实现：`packages/shell/tool-bash`（前台 + 后台 + 沙箱）、`packages/fs/tool-fs`（diff 卡片）、`packages/web/tool-web`（web 卡片）。
 
 ## 1. 最小形态
@@ -62,5 +62,6 @@ export function apply(ctx: Context) {
 - `oneOf`：恰好命中一个分支，**至少要有 2 个分支**。
 - `{ type: 'json' }`：不施加约束的无损 JSON（推导为 `JsonValue`）。
 - 参数定义是**隐式开放对象**的逐属性映射，required 是每属性的 `required: true` 标注，**只能写 `true` 或省略**——写 `required: false` 会**类型报错**；显式 object 节点里**没有 `required: [...]` 数组**，必填同样靠每个属性自己的 `required: true`。
+- **「模型必填、执行可省」**：`defineTool` 把每属性的 `required: true` 编译成参数 schema 里的 `required` 数组，它**同时**是模型看到的必填集与执行前的校验集。0.3.0-rc.4 起上游的 `bash` 工具把两者拆开了：定义返回后覆写 `parameters.required`（模型侧仍必填），`defineTool` 闭包内的校验却继续用未覆写的那份 schema（执行侧可省）。要复用这个手法，就返回 `{ ...tool, parameters: { ...tool.parameters, required: ['a', 'b'] } }`。见 `12f-migration-errors.md`。
 
 > 本主题的官方文档链接见 `03c-tools-pipeline.md` 末尾。

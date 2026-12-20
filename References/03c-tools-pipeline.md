@@ -1,6 +1,6 @@
 # 03c · 工具流水线：作用域、根注册表与 PTC mode
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 本文件是工具参考的第 3/3 部分，覆盖作用域与根注册表、PTC mode 自动触达、官方文档链接。
 > 第 1 部分见 `03-tools.md`，第 2 部分见 `03b-tools-advanced.md`。

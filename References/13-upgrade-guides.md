@@ -1,6 +1,6 @@
 # 13 · 升级指南索引与官方链接
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 本文件收录两类「本技能之外」的信息：① 上游升级指南原文在哪、哪些篇与本技能相关；② 官方文档入口。
 > 与上游内置 skill **`dsh-doc`** 的分工（**重要：两者并存，不是替代关系**）独立成篇 `13b-dsh-doc-division.md`。
@@ -15,6 +15,8 @@
 ## 1. 上游升级指南
 
 > **不要依赖篇数**：`docs/upgrade-guide/v<T>/` 的篇数在补丁版本之间会变（目录按「离开的版本」命名，`vT/` 描述的是从 vT 升到下一个版本）。**以遍历目录得到的实际篇目为准**，本文件只给稳定的篇名线索。
+>
+> 上游并非每个发行版都有目录：`v0.1.7-rc.2/`(2 篇)、`v0.2.1-alpha.1/`(22 篇)、`v0.2.2-rc.2/`(13 篇) 都在（0.14.0 补齐索引）；而 **0.2.1-alpha.5 与 0.2.1-rc.5 两次发布没有指南目录**。目录名≠落地版本：通常早一个补丁，个别变更（如 `working_directory` 删除）延后多个版本——**以源码为准**（见 §2）。
 
 ### 0.2.0-rc.2 ~ 0.2.1-alpha.4
 
@@ -26,7 +28,7 @@
 
 ### 0.2.2-alpha.3 ~ 0.2.2-rc.3（0.9.x 旧基线）
 
-按 `docs/upgrade-guide/v0.2.2-alpha.3/` 与 `v0.2.2-rc.1/` 打开。插件相关 9 篇：`office-kit-package` / `subagent-names` / `attachment-error-codes` / `plugin-update-method` / `session-append-overloads` / `terminal-backend-cleanup-error` / `runtime-context-reminders` / `web-search-billing` / `dsh-doc-skill`。其余（`cua-*`、`forge-*`、`account-*`）属 UI/CUA/账户宿主侧，未进正文。
+按 `docs/upgrade-guide/v0.2.2-alpha.3/`、`v0.2.2-rc.1/` 与 `v0.2.2-rc.2/`（13 篇：`python-ptc-removal` / `package-export-cleanup` / `experimental-tool-error-codes` / `shell-fs-tool-error-codes` / `cordis-root-and-intercept-metadata` / `session-status-package` / `shared-search-filter` …）打开。插件相关 9 篇：`office-kit-package` / `subagent-names` / `attachment-error-codes` / `plugin-update-method` / `session-append-overloads` / `terminal-backend-cleanup-error` / `runtime-context-reminders` / `web-search-billing` / `dsh-doc-skill`。其余（`cua-*`、`forge-*`、`account-*`）属 UI/CUA/账户宿主侧，未进正文。
 
 ### 0.2.2-rc.4 ~ 0.2.3-alpha.3
 
@@ -46,19 +48,20 @@ Client/Web UI 的 `client-hmr-plugin-events-stream` / `session-panel-entries` / 
 - **alpha.4 新增（22 篇，已进正文 16 篇）**：`agent-creation-registry` / `declarative-agent-config` / `session-data-service-binding` / `session-state-map` / `session-projection-publication` / `session-projection-stopped-units` / `projection-cache-cached-snapshot-options` / `unrecorded-session-preset` / `subagent-continuable-provider` / `ptc-bootstrap-protocol` / `pi-ai-1-9-model-catalog` / `working-directory-context-plugin` / `exec-host-rename` / `exec-host-ssh-bootstrap-settings` / `exec-host-ssh-node-runtime` / `deepseek-chat-import-bundle-retired`。
 - **SKIP（只进 `14` 边界摘要）**：`app-cast-frame-rate` / `cua-macos-window-watches` / `cua-windows-user-active` / `session-panel-activities-api` / `forge-viewer-list-queries` / `forge-tool-missing-failure`。
 
-### 0.3.0-alpha.1 / rc.1 / rc.2 / rc.3（当前基线）
+### 0.3.0-alpha.1 / rc.1 / rc.2 / rc.3 / rc.4（当前基线）
 
 | 目录 | 篇数 | 篇名 |
 |---|---|---|
 | `v0.3.0-alpha.1/` | 1 | `client-ui-rewind-removed`（**SKIP**，只进 `14`） |
 | `v0.3.0-rc.1/` | 1 | `cua-bundle-retired`（bundle 退役，**已进正文** `07`/`07b`） |
 | `v0.3.0-rc.2/` | 4 | `cua-native-cleanup`（原生构建残留清理，**SKIP**）；**rc.3 标签下追加 3 篇**：`chat-tools`（Chat preset 只留 `web_search`/`web_fetch`）/ `computer-use-skill`（`offerSkill` 默认 `true`）/ `cua-default-enabled`（`ui-cua.enabled` 默认 `true`）——**已进正文** `12e` |
+| `v0.3.0-rc.3/` | **0** | **该目录不存在**——rc.4 发布**没有新增任何升级指南**（rc.3 → rc.4 的 `docs/` diff 为空）。rc.4 唯一的实质改动是 `bash` 工具的 `description` 执行侧可省——**已进正文** `12f` 与 `03-tools.md` §3 |
 
-对应 release notes：v0.3.0-alpha.1（移除 `agent-loop` 工厂方法与声明式 `agents` 配置、Session 投影状态拆入 SessionData、PTC 可禁用 Node API、pi-ai 升 1.9.0、SDK 新增 `sdk-preset` profile）、v0.3.0-rc.1（**汇总 rc.5 以来的主要变更**：MCP/CLI 连接器、插件市场支持 Git 仓库、会话状态面板、`/office` 技能统一、工作树体验、pi-ai 图片缩放）、v0.3.0-rc.2（Computer Use 改为内置插件设置、`cua-mcp` 官方模板）、v0.3.0-rc.3（**本基线**：CUA 默认启用、Chat preset 工具白名单、阻塞提问超时）。
+对应 release notes：v0.3.0-alpha.1（移除 `agent-loop` 工厂方法与声明式 `agents` 配置、Session 投影状态拆入 SessionData、PTC 可禁用 Node API、pi-ai 升 1.9.0、SDK 新增 `sdk-preset` profile）、v0.3.0-rc.1（**汇总 rc.5 以来的主要变更**：MCP/CLI 连接器、插件市场支持 Git 仓库、会话状态面板、`/office` 技能统一、工作树体验、pi-ai 图片缩放）、v0.3.0-rc.2（Computer Use 改为内置插件设置、`cua-mcp` 官方模板）、v0.3.0-rc.3（CUA 默认启用、Chat preset 工具白名单、阻塞提问超时）、v0.3.0-rc.4（**本基线**：纯版本号发布，唯一实质改动是 Bash 工具 `description` 参数执行侧可省）。
 
 ## 2. ⚠️ 陷阱：`master` 分支的指南超前于发布标签（历史教训）
 
-`master` 上后补的篇目在**当时的**发布标签里并不存在、内容也未落到该标签的代码（逐条用源码验证过）。**所以 0.9.x 基线没有提前跟进它们。** 本次升基线到 `dsh-v0.3.0-rc.3` 后，PTC 相关已落地：`PtcProgramFormat` 含 `scoped-repl`、bootstrap 协议升 **6**、Node API 可禁用。
+`master` 上后补的篇目在**当时的**发布标签里并不存在、内容也未落到该标签的代码（逐条用源码验证过）。**所以 0.9.x 基线没有提前跟进它们。** 本次升基线到 `dsh-v0.3.0-rc.4` 后，PTC 相关已落地：`PtcProgramFormat` 含 `scoped-repl`、bootstrap 协议升 **6**、Node API 可禁用。
 
 > 判断方法：拿不准某篇指南是否已落地时，**去 tag 对应的源码里 grep 该 API 是否存在**，而不是看 `master` 上有没有这篇 guide。例：0.3.0-alpha.1 的指南说声明式 `agents:` 会让配置校验失败，但 rc.2 源码里该键是 `z.any()` 的 deprecated 忽略项——**以源码为准**。rc.3 同样如此：`chat-tools` 说被排除的工具名返回 `UNKNOWN_TOOL`，rc.3 源码里 `tool-registry-native` 确实新增了 `Config.allow`。
 

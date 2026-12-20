@@ -1,6 +1,6 @@
 # 10 · 论文解读：《A Programming Paradigm for Spatiotemporal Composability》
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 扩展阅读。**Agent 写 DSH 插件不需要读这篇**——`01-dsh-architecture.md` 的"心智模型"已经覆盖所需的全部直觉。本文件给对 Cordis 框架理论来源感兴趣的人类读者。
 

@@ -1,6 +1,6 @@
 # 06b · 事件系统与常用事件
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 本文覆盖 Cordis 事件系统（§6）与 Harness 常用事件速览、版本变动（§7）。服务与依赖见 06-services.md。
 

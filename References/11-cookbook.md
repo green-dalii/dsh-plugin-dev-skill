@@ -1,6 +1,6 @@
 # 11 · 扩展模式（Extension Cookbook）
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 精简提炼自 reference/cookbook/extension-cookbook 与 reference/subsystems/conversation。
 > 代码片段省略 import 与辅助实现，不可直接复制运行——它们是模式参考。
@@ -97,7 +97,7 @@ export function apply(ctx: Context) {
 |---|---|
 | 钩子系统（用户级+项目级） | `agent/created`、`agent/pre-step`、`agent/request-error`、`tools/pre-execute`、`tools/post-execute`、`agent/turn-stopping` 上的监听器（**`agent/request` 自 0.2.1-rc.1 起不再公开**） |
 | /goal | `ctx.goals` 管理持久状态 + round driver 调度 + 命令/工具生产方 |
-| 动态工作流 | `ctx.workflowEngine` + worker-thread 引擎 + workflow 工具 |
+| 动态工作流 | `ctx.workflowEngine` + `workflow-ptc` 引擎 + workflow 工具 |
 | 排队消息 + steering | `Agent.followup()` / `Agent.steer()` |
 | 上下文压缩 | `ctx.compaction` seam + `dsh-compaction-basic`（压力检查在 `agent/pre-step`，溢出恢复在 `agent/request-error`） |
 | 系统提示词可配置性 | `ctx.systemPrompt.section()`（排序 + 作用域局部覆盖） |

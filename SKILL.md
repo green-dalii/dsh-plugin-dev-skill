@@ -3,15 +3,15 @@ name: dsh-plugin-dev-skill
 description: 指导任何 Agent 正确、高效、符合规范地开发 DeepSeek Harness（DSH）插件。涵盖 Tool（defineTool）、LLM 适配器、服务与依赖、事件系统、配置、打包发布，以及 Cordis 框架的心智模型、代码模板与验证清单。
 whenToUse: 当任务涉及为 DeepSeek Harness 编写/修改/调试插件（tool、LLM adapter、服务提供方、钩子、UI、协议桥等），编写或修改 cordis.yml / cordis.patch.yml / dsh.profile / dsh.bundle 配置，使用 dsh plugin 命令，或需要理解 ctx.tools、ctx.llm、ctx.agents、ctx.sessions 等服务与 tools/*、agent/*、session/event 等事件时，加载本技能。
 metadata:
-  version: 0.13.0
+  version: 0.14.0
   upstream: https://github.com/green-dalii/dsh-plugin-dev-skill
-  sdk-baseline: 0.3.0-rc.3
+  sdk-baseline: 0.3.0-rc.4
 ---
 
 # DeepSeek Harness Plugin Dev Skill
 
 > **本文件是索引与铁律，不是手册。** 操作手册正文在 `References/`（每篇都在 8,192 字符以内，可安全整篇读取）。
-> **SDK 基线**：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。所有 API 陈述以此为准。
+> **SDK 基线**：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。所有 API 陈述以此为准。
 > ⚠️ **载入后先执行 §1**，再开始干活。
 
 ## 0. 与 DSH 内置 `dsh-doc` 的分工（两者并存，不是替代关系）
@@ -52,7 +52,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 10. **补丁整行替换 `config`**（不是深合并）：覆盖别层某行时，重述该行需要的**每一个**键。
 11. **Agent 只经 `ctx.agents` 创建/恢复**（0.3.0 起）：`ctx.agentLoop.createAgent/resume/createFromData` 已私有、`agent-loop` 的声明式 `agents:` 配置已退役——见 `02b-agent-lifecycle.md`。
 
-## 3. 版本演进（细节见 `12b` / `12c` / `12d` / `12e` 与 `13-upgrade-guides.md`）
+## 3. 版本演进（细节见 `12b` / `12c` / `12d` / `12e` / `12f` 与 `13-upgrade-guides.md`）
 
 | 版本 | 一句话 |
 |---|---|
@@ -63,7 +63,8 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | 0.2.2-rc.4 ~ 0.2.3-alpha.2 | cordis **4.2.0-alpha.1**；`cordis_inspect` 合并双探针；PTC 默认 scoped REPL、协议 5；`ctx.deepseekAuth` 统一凭据；系统消息改增量 section；`working_directory` / `create_worktree` 工具移除；`list_agents` 结果改形；Node 要求 `^24.22.3` |
 | 0.2.3-alpha.3 ~ alpha.4 | cordis **4.2.0-alpha.3**；executor 改根注册表（`setRoot`）、`when` 删除；Session 数据层三包拆分；cordis `emit` 错误隔离；pi-ai 1.8.0；`INVALID_TOOL_ARGUMENTS` |
 | 0.3.0-alpha.1 ~ rc.2 | cordis **4.2.0**；**Agent 创建统一走 `ctx.agents`**（工厂方法私有化、声明式 `agents:` 退役）；**状态注册搬进 `ctx.sessionData`**（State Map）、投影检查点方法删除；**执行环境改名执行主机**（`environment`→`host`、`dsh-exec-host*`）；PTC bootstrap 协议 **6** + `disableNodeApi`；pi-ai 1.9.0；`cua-bundle` / `deepseek-chat-import` / `client-ui-rewind` 退役。逐条见 `12d-migration-errors.md` |
-| **0.3.0-rc.3（基线）** | cordis **4.2.1**（只动版本号）；**根注册表行新增 `config.allow`**（按名白名单，未列名以 `UNKNOWN_TOOL` 失败）；**`working-directory-context` 新增 `config.required`**；**`ctx.userQuestions` 新增阻塞超时**（`timeoutMs` / `watchTimeout` / `holdTimeout`）；**新服务 `ctx.appCastOverlays`**；`ui-cua.enabled` 与 CUA `offerSkill` 默认值翻转。逐条见 `12e-migration-errors.md` |
+| 0.3.0-rc.3 | cordis **4.2.1**（只动版本号）；**根注册表行新增 `config.allow`**（按名白名单，未列名以 `UNKNOWN_TOOL` 失败）；**`working-directory-context` 新增 `config.required`**；**`ctx.userQuestions` 新增阻塞超时**（`timeoutMs` / `watchTimeout` / `holdTimeout`）；**新服务 `ctx.appCastOverlays`**；`ui-cua.enabled` 与 CUA `offerSkill` 默认值翻转。逐条见 `12e-migration-errors.md` |
+| **0.3.0-rc.4（基线）** | **纯版本号发布**：450 个 `package.json` 只改 `version`，无依赖、配置或接口变更（cordis 仍 4.2.1、pi-ai 仍 1.9.0），**所有既有 API 事实继续有效**；唯一实质改动是 **`bash` 工具的 `description` 执行侧可省、模型侧仍必填**（「模型必填、执行可省」手法）。上游本轮**没有新增升级指南**。逐条见 `12f-migration-errors.md` |
 
 ## 4. 索引：任务 → 读哪篇
 
@@ -91,7 +92,7 @@ DSH 自带内置 skill **`dsh-doc`**（随 `@deepseek-ai/dsh-agent-preset` 发�
 | `ctx` 上到底有哪些 API | `09b-cordis-ctx-api.md` |
 | 扩展模式与「功能 → 机制」映射 | `11-cookbook.md` |
 | 通用错误对照自查 | `12-mistakes.md` |
-| 版本破坏性变更对照（按版本带分文件） | `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` / `12e-migration-errors.md` |
+| 版本破坏性变更对照（按版本带分文件） | `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` / `12e-migration-errors.md` / `12f-migration-errors.md` |
 | 升级指南原文索引与官方链接 | `13-upgrade-guides.md` |
 | 判断该用本技能还是上游内置 `dsh-doc` | `13b-dsh-doc-division.md` |
 | 开发流程四阶段、覆盖范围边界（UI / Schedule / 子代理 / Web 搜索） | `14-workflow-and-scope.md` |

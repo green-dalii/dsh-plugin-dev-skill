@@ -2,7 +2,7 @@
 
 > 本目录是 DSH 插件开发的**操作手册正文**，由官方文档站（https://deepseek-harness.github.io/deepseek-harness/ ）与仓库源码
 > 提炼而成——**不是官方文档的照搬**，而是面向「开发插件」这一目标的高信号浓缩。仓库根的 `SKILL.md` 是**索引与铁律**（≤ 8192 字符）。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 **为何每篇 ≤ 8192 字符**：DSH pruner（`thresholdChars: 8192`）超阈只留首尾；技能经 tool result 送达，超限即长会话丢中段。`verify.sh` 强制守线。
 
@@ -36,10 +36,11 @@
 | `10-spatiotemporal.md` | 时空可组合性论文解读 | [arXiv:2608.25512](https://arxiv.org/abs/2608.25512) |
 | `11-cookbook.md` | 扩展模式与功能→机制映射 | cookbook/extension-cookbook |
 | `12-mistakes.md` | 通用设计/实现错误（与版本无关） | defensive-patterns |
-| `12b-migration-errors.md` | 版本迁移错误（至 rc.3）：带版本标记的破坏性变更对照表 | docs/upgrade-guide/* |
+| `12b-migration-errors.md` | 版本迁移错误（0.2.0 ~ 0.2.2-rc.3） | docs/upgrade-guide/* |
 | `12c-migration-errors.md` | 版本迁移错误（rc.4 ~ 0.2.3-alpha.4） | docs/upgrade-guide/* |
 | `12d-migration-errors.md` | 版本迁移错误（0.3.0-alpha.1 ~ rc.2） | docs/upgrade-guide/* |
 | `12e-migration-errors.md` | 版本迁移错误（0.3.0-rc.3 补丁轮） | docs/upgrade-guide/* |
+| `12f-migration-errors.md` | 版本迁移错误（0.3.0-rc.4 补丁轮） | 源码 diff（上游本轮无升级指南） |
 | `13-upgrade-guides.md` | 指南索引、官方链接、master 陷阱 | upgrade-guide/README |
 | `13b-dsh-doc-division.md` | 本技能与上游内置 skill `dsh-doc` 的分工 | `dsh-doc` 源码 |
 | `14-workflow-and-scope.md` | 四阶段流程 + 覆盖边界 | upgrade-guide（宿主侧） |
@@ -56,7 +57,7 @@
 | 你要做的事 | 先读 |
 |---|---|
 | 第一次写 DSH 插件 | `02-plugin-basics.md` → `03-tools.md` → `07-publish.md` → `12-mistakes.md` |
-| 把旧插件升到 0.3.0 | `12d-migration-errors.md` → `12e-migration-errors.md`（rc.3 补丁轮）→ 对应 `02b`/`03c`/`03e`/`08d` → `13-upgrade-guides.md` |
+| 把旧插件升到 0.3.0 | `12d-migration-errors.md` → `12e-migration-errors.md`（rc.3 补丁轮）→ `12f-migration-errors.md`（rc.4 补丁轮）→ 对应 `02b`/`03c`/`03e`/`08d` → `13-upgrade-guides.md` |
 | 只想知道「某个 `ctx.*` 是什么角色」 | `08b-seams-core.md` / `08c-seams-platform.md` / `09b-cordis-ctx-api.md` |
 | 查「这个旧名字现在叫什么」 | `00b-rename-glossary.md` |
 | 判断该用本技能还是上游内置 `dsh-doc` | `13b-dsh-doc-division.md` |

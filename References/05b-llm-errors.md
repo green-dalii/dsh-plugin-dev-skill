@@ -1,6 +1,6 @@
 # 05b · LLM 适配器：错误处理与实现结构
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 本文件是 LLM 适配器开发指南的第 2/2 部分：涵盖错误处理（`LlmError` / 失败码 / 重试策略 / 流式超时）、实现结构建议与官方文档链接；第 1 部分见 `05-llm-adapter.md`（概述、最小实现、StreamChunk 协议、GenerateOptions、注册与使用）。
 

@@ -1,8 +1,8 @@
 # 12b · 版本迁移错误（破坏性变更对照表）
 
-> 本文件是错误自查清单的第 2/3 部分：**带版本标记的破坏性变更（至 0.2.2-rc.3）**——每条都写着「从哪个版本起变了」。
-> 与版本无关的通用设计错误见 `12-mistakes.md`；**rc.4 ~ 0.2.3-alpha.2 的变更见 `12c-migration-errors.md`**；升级指南原文索引与陷阱见 `13-upgrade-guides.md`。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。下表覆盖 0.2.0 ~ 0.2.2-rc.3；后续基线逐条复核后追加到 12c。
+> 本文件是错误自查清单的第 2 篇：**带版本标记的破坏性变更（至 0.2.2-rc.3）**——每条都写着「从哪个版本起变了」。
+> 与版本无关的通用设计错误见 `12-mistakes.md`；**rc.4 ~ 0.2.3-alpha.4 的变更见 `12c-migration-errors.md`**；升级指南原文索引与陷阱见 `13-upgrade-guides.md`。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。下表覆盖 0.2.0 ~ 0.2.2-rc.3；此后的版本带依次见 `12c` ~ `12f`。
 
 | 错误 | 修正 |
 |---|---|
@@ -45,7 +45,7 @@
 | **Team 任务读 `ownerId` / 传 `owner: "unowned"`** | 0.2.2-alpha.3 起用 **`owner`**（名字）；列无主任务用 **`unowned: true`**。Host 侧 `ctx.agentTeams` 仍读 `ownerId`，展示用 `ownerName ?? ownerId` |
 | **给 `AgentCreateOptions` 传 `parentAgent` / 调 `ctx.agents.enter(agent, parent)`** | 0.2.2-alpha.3 起 **`parentAgent` 已移除**，`enter(agent)` 不再收父 Agent；创建者关系改由 `subagent/catalog` 表达（名字路径，根是 `lead`） |
 | **`SubagentActivation` 缺 `name`** | 0.2.2-alpha.3 起 `name` **必填**；`SubagentActivationSpec.name` 可选。catalog 写入 **payload version 3**，旧版 DSH 打不开含 v3 的 Session——多进程共用一个 Session store 时必须先全部升级 |
-| **用 `ctx.officeToPdf` / `dsh-office-to-pdf`** | 0.2.2-alpha.3 起改名为 **`ctx.officeKit`** / **`dsh-office-kit`**（行 id `office-kit`，Remote `officeKit/*`，类型 `OfficeKit*`）；LibreOffice Kit 缺失不再加载失败，转换时报 `OfficeKitError` code `unavailable`，装好 Kit 无需重载 |
+| **用 `ctx.officeToPdf` / `dsh-office-to-pdf`** | 0.2.2-rc.2 起改名为 **`ctx.officeKit`** / **`dsh-office-kit`**（行 id `office-kit`，Remote `officeKit/*`，类型 `OfficeKit*`）；LibreOffice Kit 缺失不再加载失败，转换时报 `OfficeKitError` code `unavailable`，装好 Kit 无需重载 |
 | **读 `BundleInfo.updatable`** | 0.2.2-rc.1 起改名为 **`update?: 'registry' \| 'git'`**；`ManagementError['code']` 新增 `unexpected-package`（`plugin_manager` 工具本身不受影响） |
 | **PTC 子调用没有额度约束** | 0.2.2-rc.3 起 `tool-executor-ptc` 新增 `maxSubCallsPerMinute`（默认 `1024`，按解析后的超时折算，含失败调用）；超限抛 `ToolCallLimitExceededError` |
 

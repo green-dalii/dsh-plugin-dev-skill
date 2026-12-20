@@ -1,6 +1,6 @@
 # 13b · 与上游内置 skill `dsh-doc` 的分工
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 >
 > 本文件是 `13-upgrade-guides.md` §3 的独立篇：讲清「上游内置 `dsh-doc` 与本技能为什么并存、各管什么、怎么分流」。
 > 上游升级指南的篇名索引与官方链接在 `13-upgrade-guides.md`。

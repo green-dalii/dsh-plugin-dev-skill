@@ -1,6 +1,6 @@
 # 08b · 能力 Seam 目录（一）：核心服务
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.3**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 
 > 本篇承接 `08-capability-layering.md` 的 `## 5.` 能力 Seam 目录，是其中的前半张表（核心服务部分）。
 > 平台、UI 与演进部分见 `08c-seams-platform.md`；分层设计概念与设计要点见 `08-capability-layering.md`。
@@ -26,11 +26,11 @@ harness 的核心服务（`ctx.<key>` → 角色 → 说明）：
 | `ctx.web` | seam | 搜索与抓取提供方注册。**0.2.2-rc.1 起**默认用 DeepSeek Search API（`web-search-deepseek`）与 `web-fetch-http`；旧的 `web-search-exa` / `web-search-perplexity` 包**已删除**，搜索与抓取可**分别**选计费账号或 API Key，旧的 provider 认证字段被「有序凭据来源」取代 |
 | `ctx.mcpResources` | seam | 连接所有者在调用 agent 的作用域内提供共享 MCP 资源工具；`mcp-client` 侧提供 |
 | `ctx.jobs` | seam | 后台任务注册表；`jobs-local` 提供，`tool-jobs` 面向模型控制 |
-| `ctx.subagents` | seam | 子代理传输；`subagent-spawn-in-process`/`-fork-in-process`/`-acp`/`-codex`/`-claude-code`/`-dsh-sdk`。**0.2.3-alpha.2 起**：Host 用 `ctx.subagents.start({ cwd })` 传起始目录，子代理工具不再收 `cwd`（迁移见下） |
-| `ctx.subagentModelSelection` | seam | 0.2.3-alpha.2 起：子代理模型路由 seam，`allowedRoutes()` 每次调用现算，禁用时返回 `undefined`；不再注入 `sessions` / `sessionProjections`（迁移见下） |
+| `ctx.subagents` | seam | 子代理传输；`subagent-spawn-in-process`/`-fork-in-process`/`-acp`/`-codex`/`-claude-code`/`-dsh-sdk`。**0.2.2-rc.4 起**：Host 用 `ctx.subagents.startActivation({ cwd, … })` 传起始目录，子代理工具不再收 `cwd`（迁移见下） |
+| `ctx.subagentModelSelection` | core | 0.2.3-alpha.2 起：子代理模型路由 seam，`allowedRoutes()` 每次调用现算，禁用时返回 `undefined`；不再注入 `sessions` / `sessionProjections`（迁移见下） |
 | `ctx.approval` | seam | 一次性权限决策（`approval/request` waterfall）；Definition 与实现同包在 `dsh-user-approval` |
 | `ctx.permissionPresets` | core | 面向用户的预设表：把沙箱模式与审批选项组合成 `workspace-write`/`danger-full-access` |
-| `ctx.sandbox` / `ctx.sandboxPolicy` | seam/core | 沙箱执行后端 / 统一部署默认模式与工作区根；`sandbox-local`/`sandbox-ssh` 提供。**0.2.3-alpha.2 起**：`resolve({ session }).workspaceRoot` = 会话工作目录（不再是 Session 头里的原项目），随 SDK `setWorkingDirectory` / Python `set_working_directory` / `ctx.subagents.start({ cwd })` 移动（迁移见下） |
+| `ctx.sandbox` / `ctx.sandboxPolicy` | seam/core | 沙箱执行后端 / 统一部署默认模式与工作区根；`sandbox-local`/`sandbox-ssh` 提供。**0.2.3-alpha.2 起**：`resolve({ session }).workspaceRoot` = 会话工作目录（不再是 Session 头里的原项目），随 SDK `setWorkingDirectory` / Python `set_working_directory` / `ctx.subagents.startActivation({ cwd, … })` 移动（迁移见下） |
 | `ctx.credentials` | seam | 凭据引用与解析；`credentials-local` 提供 |
 | `ctx.authorization` | seam | 取得某份凭据的 flow 注册；seam 拥有「每个键同时只跑一次尝试」的生命周期 |
 | `ctx.settings` | core | 分层设置；由活跃 profile 条目生成各插件的 Config 表单（插件以 `.volatile()` 声明字段），校验后的编辑交给 `boot/config-editor` 落成 profile patch 并对账 Loader 条目 |
@@ -48,7 +48,7 @@ harness 的核心服务（`ctx.<key>` → 角色 → 说明）：
 
 | 旧 | 新 |
 |---|---|
-| 子代理工具参数 `cwd` | 工具不再接受 `cwd`；Host `ctx.subagents.start({ cwd })` 指定起始目录 |
+| 子代理工具参数 `cwd` | 工具不再接受 `cwd`；Host `ctx.subagents.startActivation({ cwd, … })` 指定起始目录 |
 | `create_worktree` 模型工具 | `enter_worktree({ name?, from? })`：有 `name` 进已注册 worktree，否则按 `from`（默认 HEAD）新建；同名占用 → `WORKTREE_ALREADY_EXISTS`；结果加 `created: boolean`。新 Host 方法 `ctx.worktrees.enter(agent, { name })` |
 | `working_directory` 模型工具 / `@deepseek-ai/dsh-tool-working-directory` | 两者已删除，`dsh-base` / `dsh-sdk-minimal` 不再挂载该条目；读 cwd 改用上下文行 `Current working directory:`；会话目录只经 Host 操作（`enter_worktree` / `exit_worktree`、forge 面板、SDK `setWorkingDirectory` / Python `set_working_directory`、消失恢复）变更，每次记 `workspace-root/change` |
 | 沙箱 `resolve(...).workspaceRoot` = 原项目 | = 会话工作目录；`WorkspaceChangesSummary.cwd` 报**回合开始**目录，原项目从 Session 头的 `cwd` 读。扩权用 `@deepseek-ai/dsh-sandbox-policy` 的 `additionalWritableRoots` 或 `ctx.sandboxPolicy.registerWritableRoot(session, directory)` |
