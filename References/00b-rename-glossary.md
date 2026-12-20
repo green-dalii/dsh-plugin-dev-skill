@@ -29,7 +29,7 @@
 | `Session.append(type, data)` | **另加数组重载** | rc.3 起；替身须实现两重载 |
 | `LoggerLevel` 的 `INFO=1` / `WARN=2` | **`WARN=1` / `INFO=2`** | cordis 4.1.0 数值重排；按枚举名比较，勿按下标 |
 | `Fiber.update()` 返回 `void` | **返回 `Awaitable<void>`** | cordis 4.1.0 起；4.2.1 仍成立 |
-| `cordis_inspect_list` / `_query` | **`cordis_inspect({ query })`** | rc.4 起合并 |
+| `cordis_inspect_list` / `_query` | **`cordis_inspect({ query })`** | 0.2.3-alpha.1 起合并 |
 | `create_worktree` / `working_directory` | **`enter_worktree`** / 删除 | rc.4 起 |
 | `ctx.profileContext.overlays` | **`overlayPaths`** | 0.2.2-rc.4 起改为 `readonly string[]` |
 | `resolveDeepSeekApiKey` / `normalizeApiKey` 等 | **`ctx.deepseekAuth.authorize(...)`** | 0.2.2-rc.4 起；凭据工具移到 `@deepseek-ai/dsh-credentials` |
@@ -67,7 +67,7 @@
 | `SubagentProvider.prepareContinuable()` / `ContinuableCreate*` | **`readonly continuable = true`** + `inheritsParentContext` | **0.3.0** |
 | `childSessionMeta(parent, depth, isSeeded, preset)` | **`childSessionMeta(parent, depth, preset)`** | **0.3.0** 去掉 `isSeeded`；改用 `meta.isSeeded: true` |
 | PTC bootstrap 协议 **5** | **协议 6** | **0.3.0**；携带 `ProgramBootData.disableNodeApi?: boolean` |
-| `@deepseek-ai/dsh-cua-bundle` | **（退役）** | **0.3.0-rc.1**；改 `dsh-web-app/cua.patch.yml` + `ui-cua.enabled`（**rc.3 起默认 true**） |
+| `@deepseek-ai/dsh-cua-bundle` | **（退役）** | **0.3.0-rc.2**；改 `dsh-web-app/cua.patch.yml` + `ui-cua.enabled`（**rc.3 起默认 true**） |
 | `@deepseek-ai/dsh-deepseek-chat-import` 作为 bundle | **（bundle 角色移除）** | **0.3.0**；`dsh-web-app` 默认挂行；`archive` → `archiveFd` |
 | `@deepseek-ai/dsh-client-ui-rewind` | **（整包删除）** | **0.3.0**；含 `ctx.rewind` 与 `rewind` Remote |
 | `@deepseek-ai/dsh-agent-tool-presentation` | **（Deprecated）** | **0.3.0**；用 `dsh-tool-registry-native` / `-ptc` |

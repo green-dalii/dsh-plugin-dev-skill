@@ -7,13 +7,13 @@
 
 | 错误 | 修正 |
 |---|---|
-| 调 `cordis_inspect_list` / `cordis_inspect_query` | 0.2.2-rc.4 起合并为 **`cordis_inspect`**：列目录 `cordis_inspect({})`，查方法 `cordis_inspect({ query: { platform, provider, method, input } })`；Client 查询要求页面已连接 |
+| 调 `cordis_inspect_list` / `cordis_inspect_query` | 0.2.3-alpha.1 起合并为 **`cordis_inspect`**：列目录 `cordis_inspect({})`，查方法 `cordis_inspect({ query: { platform, provider, method, input } })`；Client 查询要求页面已连接 |
 | Loader / Include 仍按 js-yaml JSON schema 解析 | Loader `1.0.0-rc.9` / Include `1.2.0` 起用 **YAML 1.2 core**。见 `09-cordis-primer.md` §8 |
 | 把 `applyEntryPatches` 返回值当条目列表 | 改返回 **`{ data, index }`**；保入参传 `structuredClone(patches)`；`parseEntryYaml` 抛 `YAMLError` |
 | 调 `create_worktree` | 0.2.3-alpha.1 起删除；改 **`enter_worktree({ name?, from? })`**，结果加 `created: boolean`；Host 新增 `ctx.worktrees.enter(agent, { name })` |
 | 调 `working_directory` / 给子代理传 `cwd` | 0.2.3-alpha.1 起工具与包 `@deepseek-ai/dsh-tool-working-directory` 删除；Host 用 `ctx.subagents.startActivation({ cwd, … })`；目录变更记为 `workspace-root/change`，读目录用 `Current working directory:` 上下文行 |
 | 读 `ctx.profileContext.overlays` | rc.4 起改为 **`overlayPaths: readonly string[]`**（`--patch` 绝对路径）；`readProfilePatches()` 每次重读文件 |
-| 仍导旧的 DeepSeek 凭据函数 | rc.4 起用 **`ctx.deepseekAuth.authorize(...)`**；旧导出删除，部分移至 `@deepseek-ai/dsh-credentials`。见 `05` §5.1 |
+| 仍导旧的 DeepSeek 凭据函数 | 0.2.3-alpha.1 起用 **`ctx.deepseekAuth.authorize(...)`**；旧导出删除，部分移至 `@deepseek-ai/dsh-credentials`。见 `05` §5.1 |
 | 自定义 `DeepSeekFilePolicy` 缺字段 | rc.4 起必填四个上传字段；用 `resolveAdapterOptions(options).filePolicy` |
 | 把 `refusal` 当 `MALFORMED_RESPONSE` | rc.4 起 LLM 错误 finish 与失败轮 `turn/end` 改报 **`CONTENT_REFUSED`** |
 | DeepSeek `models` 仍写 `imageMaxBytes` | 0.2.3-alpha.1 起改 **`imageTargetBytes`**（旧键被拒）；`maxBytes` → `maxImageBytes`。见 `05b` §9 |
@@ -32,7 +32,7 @@
 | 写死 `web.searchProvider: deepseek-search-api` | rc.5 起 base 不固定该键；DeepSeek 路由走 `deepseek-official` provider |
 | SDK prompt 仍报 `timeZone: unavailable` | 0.2.3-alpha.1 起用传入的 `timeZone`。见 `10` §8 |
 | 从 compaction marker 视图数据读 `summary` | 0.2.3-alpha.1 起字段移除；读 **`compaction/summary`** 事件 |
-| 用 `seed` 之外的字段表达 fork 来源 | rc.4 起新增 **`CreateAgentOptions.parentSource: { sessionId, endSeq }`**；短父历史报 `SESSION_FORK_PREFIX_NOT_PERSISTED` |
+| 用 `seed` 之外的字段表达 fork 来源 | 0.2.3-alpha.1 起新增 **`CreateAgentOptions.parentSource: { sessionId, endSeq }`**；短父历史报 `SESSION_FORK_PREFIX_NOT_PERSISTED` |
 | 进程内子代理初始任务按 `user` 来源处理 | rc.4 起 source 为 `agent-message` relay；模型选择读 `allowedRoutes()` |
 
 | 仍调已删注册面 `register(tool,{when})` / `resolve()` / `executable()` / `definitions()` / `schemas()` | alpha.3 起**删除**；per-Agent 可见集用 `AgentToolRegistry.set(agent, names)`，整步捕获用 `ToolStep.capture(ctx.tools, agent)`；说明走 `guidance`。见 `03c` §7 |
@@ -46,7 +46,7 @@
 | 按 `Time sampled…` 前缀匹配 time-context 正文 | alpha.3 起正文包在 `<system-reminder>` 帧内；按 `source.kind` 识别，读 `source.sections[0].text`（无帧）。详见 `11-cookbook.md` §8 邻域 |
 | 监听/发 `feedback/committed` 或冷读写 | alpha.4 起删除；`messageFeedback/*` 必解析到活 Session（`sessionId` 不变，list 会 resume）；须挂 session-controller + `sessionProjections` |
 | 把工具参数坏 JSON 当 `MALFORMED_RESPONSE` | alpha.3 起改报 **`INVALID_TOOL_ARGUMENTS`**（LLM 错误 finish 与失败轮 `turn/end`），默认重试策略会重试；`MALFORMED_RESPONSE` 只剩流/协议违规。详见 `05b` §6 |
-| pi-ai 仍用已删模型 ID / 期望 413 为 `INVALID_REQUEST` | alpha.3 起 pi-ai 1.8.0：删 310 ID、容量下调、端点迁移；413 改报 `CONTEXT_WINDOW_EXCEEDED`。见 `05b` §8 |
+| pi-ai 仍用已删模型 ID / 期望 413 为 `INVALID_REQUEST` | alpha.4 起 pi-ai 1.8.0：删 310 ID、容量下调、端点迁移；413 改报 `CONTEXT_WINDOW_EXCEEDED`。见 `05b` §8 |
 | `tool-fs` 行靠 `applyPatch: false` 默认关 `apply_patch` | alpha.3 起未设置 `applyPatch` 时跟随解析后的 `edit`；关它须显式 `applyPatch: false`，`edit:false` 时要保留它须写 `true` |
 | profile 副本顶替 bundle 插入行 | alpha.3 起 bundle 以 `dependencies` 声明的包加载 bundle 那份；换实现须禁用行 `id` 并按路径插入。见 `07` §5 |
 | 组合里单挂 `@deepseek-ai/dsh-tool-cordis/host` 行 | alpha.3 起 `/host` 入口删除；Host 提供方由 `@deepseek-ai/dsh-cordis-host-runner` 注册，删旧行即可。SDK 组合关工具禁 `tool-cordis` 行、关注册表再禁 runner 行 |

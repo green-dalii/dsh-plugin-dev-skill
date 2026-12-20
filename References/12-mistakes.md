@@ -17,7 +17,7 @@
 | patch 覆盖别层行只写改动的键 | 重述该行全部所需键（整 config 替换语义） |
 | 未声明 `inject` 却直接用 `ctx.xxx` | 补 `inject`（或改用 `ctx.get` 做可选探测） |
 | waterfall 调用方忘传最后一个 `next` 实参 | 调用方传最内层延续：`ctx.waterfall(name, ...args, next)`（与「监听器必须调 `next()`」是两件事） |
-| 怀疑 SKILL.md 与官方 DSH 不一致 | 跑 `bash scripts/verify.sh`：版本三处一致 + frontmatter 合法 + 官方链接 200（CI 也会跑） |
+| 怀疑 SKILL.md 与官方 DSH 不一致 | 跑 `bash scripts/verify.sh`：版本三处一致 + frontmatter 合法 + 官方链接 200 + 基线声明一致与跨文件引用（CI 也会跑） |
 | 在 `agent/created` 监听器里 `await agent.whenIdle()` | **死锁**：创建期监听者不得等待 idle 或自己的 owner 拆卸；只返回必须装完的工具与提示词 |
 | 靠 ambient 的 Agent 身份跨进程/队列/重启归属工作 | 发起者作用域只是**进程内**归属；跨边界必须**显式携带**身份 |
 | 在 `agent.ctx` 上注册就以为事件会被过滤 | 过滤只取决于**分发方是否传 carrier**；注册上下文只决定 effect 归属 |

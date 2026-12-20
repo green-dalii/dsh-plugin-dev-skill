@@ -50,10 +50,11 @@ export const name = 'my-ui'
 export const inject = ['agents']
 
 export function apply(ctx: Context) {
-  ctx.on('session/event', (_session, event) => {
-    if (event.type === 'assistant/chunk' && event.data.chunk.type === 'text-delta') {
-      render(event.data.chunk.text)
-    }
+  ctx.on('session/event', (_session, event) => {          // 持久：assistant/message 才落盘
+    if (event.type === 'assistant/message') render(event.data.stream)
+  })
+  ctx.on('agent/assistant-stream', (_agent, { frame }) => { // 瞬态：实时 token
+    if (frame.type === 'chunk' && frame.chunk.type === 'text-delta') render(frame.chunk.text)
   })
   onUserInput(text => ctx.agents.get(SessionId('client-session'))?.followup(createUserMessage({
     content: [{ type: 'text', text }],
@@ -115,7 +116,7 @@ export function apply(ctx: Context) {
 | subagent 委派 | `ctx.subagents` 提供方注册表 + `dsh-tool-subagent` |
 | MCP | 每服务器一个插件：发现工具 → `ctx.tools.register()` |
 | skill | section + 工具注册；调用时 `inject()` 注入 skill 内容 |
-| 定时任务 | 插件注册面向模型的调度工具；定时器触发 → 空闲 `followup(…, {source:{kind:'cron'}})` / 忙碌 `inject()` |
+| 定时任务 | 插件注册面向模型的调度工具；定时器触发 → `createUserMessage({…, source:{kind:'schedule'}})` 交给 `agent.followup(msg)`（忙碌时 `agent.inject()`） |
 | UI（GUI/CLI） | 监听 `session/event`；输入 → `followup()` |
 | 遥测/可回放 trace | `session/event` → JSONL；回放 = `ctx.sessionData.create(header, {seed})` + `ctx.sessions.prepare(data, {mode})` |
 | 模型适配器 | `registerAdapter` 注册 `LlmAdapter` 子类 |

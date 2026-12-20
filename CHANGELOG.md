@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-20
+
+第二轮审计（对照 rc.4 源码逐条核对）后的勘误。无新上游版本，无基线变化。
+
+### 修正
+
+- **`04-config.md` §7 重写**：`ctx.settings.installSection()` **在 0.3.0-rc.4 已不存在**（全仓无此符号）。改为当前模型：`Config` 字段标 `Volatile<T>`（`.volatile()`）→ 表单由 profile 条目自动投影 → 编辑走 `form.mutate(operations, expectedRevision)` → ConfigEditor + volatile HMR；列出 `ctx.settings` 现在的公开面（`configure/prepareDocument/describe/update/replace/mutate`）。
+- **`11-cookbook.md` 两处失效代码**：UI 例子监听的 `assistant/chunk` 已是死事件（现为持久的 `assistant/message` + 瞬态 `agent/assistant-stream`）；定时器一行改为 `createUserMessage({ …, source: { kind: 'schedule' } })` + `agent.followup(msg)`（`followup` 只收一个参数）。
+- **`09-cordis-primer.md` / `09b`**：`Service.config` / `Service.resolveConfig` 不存在 → `Service.metadata` / `Service.mergeIntercept` / `Service.resolveIntercept`；`internal/update` 监听器签名改为 `next: () => Awaitable<void>`、事件返回 `Awaitable<void>`；Loader / Include 版本 → **1.2.1**；「对照 cordis 4.1.0 类型定义」→ 4.2.1。
+- **`06b-events.md`**：`session/attachment` 是 **Remote 方法**，不是 Cordis 事件；`assistant/chunk` 从 `session/event` 类型列表移除（→ `assistant/message` / `assistant/attempt`）；`agent/created.source` 是四值（`startup` / `resume` / `clear` / `compact`）；补回被空行截断的第二张表表头。
+- **`05b-llm-errors.md`**：`LLM_FAILURE_CODES` **54** 个（原写 50）、未列出 21 个；`BuiltinLlmFailureCode` 自 **0.2.2-alpha.2** 起（原写 rc.3）；`HarnessError` 迁包时间改为「0.2.2-rc.1 前已存在」。
+- **`05-llm-adapter.md`**：`block-end` 没有 `blockType`（是 `block.block.type`）。
+- **`07-publish.md`**：`--from-default-profile` 是**替换**同名 profile（staging 后删除旧目录），不是「目标目录必须不存在」；随附模板补 `sdk-preset`、`cua-mcp`。
+- **版本号再校正**（按源码落地）：`12b` 的 `presentAs` 移除 / `ProjectionHandle` thenable / `BuiltinLlmFailureCode` → **0.2.2-alpha.2**；`12c` 的 `cordis_inspect` 合并、`ctx.deepseekAuth`、`parentSource` → **0.2.3-alpha.1**，pi-ai 1.8.0 → **alpha.4**；`00b` 的 `cordis_inspect_list` 合并 → **0.2.3-alpha.1**、`cua-bundle` 退役 → **0.3.0-rc.2**；`13b` 的 `dsh-doc` 合并 → **0.2.2-rc.2**；`13` 的目录后补标签（alpha.2 到 alpha.3 才齐、alpha.3 到 alpha.4、alpha.4 到 0.3.0-alpha.1）与 PTC 改名版本（0.2.0）。
+- **`13b-dsh-doc-division.md`**：「创作模式比标准模式多两样」不成立（标准模式同样挂 `tool-cordis`；差别还有 `order`、`excludedSkills`、`disabled`）；`dsh-doc/SKILL.md` 41 行 4.6 KB → **44 行 4.9 KB**，`packages.md` 44 KB → **54 KB**；过期 §3 指针改为「0.13.0 起独立成篇」。
+- **元数据与文档**：README 双语「四件事」→ 五件事并补第 5 条与 `SKIP_BASELINE=1`；中文版「10 条铁律」→ 11 条、迁移表清单补 `12f`；`13` / `12-mistakes` / `15-self-update` 的 verify 描述补新检查；`AGENTS.md` 的「每轮约 12 篇指南」→ 20–33 篇、参考文档数 25 → 35。
+- **`12f-migration-errors.md`**：改掉「没有任何依赖、配置或接口变更」的自相矛盾（唯一接口面改动就是下面那条 `bash` 参数 schema）。
+
 ## [0.14.0] - 2026-12-20
 
 SDK 基线由 `dsh-v0.3.0-rc.3` 升到 `dsh-v0.3.0-rc.4`。rc.4 是**纯版本号发布**：450 个 `package.json` 只改 `version`（`0.3.0-rc.3 → 0.3.0-rc.4`），**没有任何依赖、配置或接口变更**——cordis 仍 **4.2.1**（`vendor/` 逐文件 diff 为空）、pi-ai 仍 1.9.0；`docs/` 零 diff，**上游这一轮没有新增升级指南**（不存在 `docs/upgrade-guide/v0.3.0-rc.3/` 目录）。全 `ctx.*` 服务、`defineTool` 契约、事件与错误码事实继续有效，本轮没有为它改写任何既有规则。

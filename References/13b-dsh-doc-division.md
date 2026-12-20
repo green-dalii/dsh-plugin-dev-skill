@@ -2,18 +2,18 @@
 
 > SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 >
-> 本文件是 `13-upgrade-guides.md` §3 的独立篇：讲清「上游内置 `dsh-doc` 与本技能为什么并存、各管什么、怎么分流」。
+> 本文件原为 `13-upgrade-guides.md` 的一节（0.13.0 起独立成篇）：讲清「上游内置 `dsh-doc` 与本技能为什么并存、各管什么、怎么分流」。
 > 上游升级指南的篇名索引与官方链接在 `13-upgrade-guides.md`。
 
 ## 1. `dsh-doc` 是什么
 
-DSH 自 0.2.2-rc.1 起把四个创作类 skill（含 `cordis-plugin-development`）合并成单个 **`dsh-doc`**，随 `@deepseek-ai/dsh-agent-preset` 发行，位于 `skills/dsh-doc/`。
+DSH 自 0.2.2-rc.2 起把四个创作类 skill（含 `cordis-plugin-development`）合并成单个 **`dsh-doc`**，随 `@deepseek-ai/dsh-agent-preset` 发行，位于 `skills/dsh-doc/`。
 
-**它不是创作模式专属**：`skill-filesystem` 的 `customSkillDirs` 指向该目录，而 `standard` / `ptc` / `cordis` 三个 preset 都挂了 `skill-filesystem`。**创作模式**（preset id `cordis`）比标准模式多出来的只有两样：改写过的 persona，以及 `@deepseek-ai/dsh-tool-cordis` 提供的**只读**运行时探针 **`cordis_inspect`**（0.2.2-rc.4 起由原 `cordis_inspect_list` / `cordis_inspect_query` 合并而来）。
+**它不是创作模式专属**：`skill-filesystem` 的 `customSkillDirs` 指向该目录，而 `standard` / `ptc` / `cordis` 三个 preset 都挂了 `skill-filesystem`。**创作模式**（preset id `cordis`）与标准模式的差别不只是 persona（多一句「You help the user customize DeepSeek Harness itself.」）与 `order`：它还对 `skill-filesystem` 设了 `excludedSkills: [official-plugins, personalized-pages]`、并调整了 `tool-document` 等行的 `disabled` 条件。**只读**运行时探针 **`cordis_inspect`** 由 `@deepseek-ai/dsh-tool-cordis` 提供——`standard` preset 同样挂载它（0.2.3-alpha.1 起由 `cordis_inspect_list` / `cordis_inspect_query` 合并而来）。
 
 ## 2. 为什么两者并存
 
-**`dsh-doc` 是路由层，不是手册。** 它的 `SKILL.md` 只有 41 行、约 4.6 KB，知识来源优先级为：运行时探针 → 装机文档（`$DSH_INSTALL_DIR/docs/`）与包源码 → 两者都拿不到时明说「未验证」。**上游是有意不写 API 的**：技能正文超过 **8192 字符**会被 tool-result pruner 砍到只剩首尾，所以它把细节全放在 `references/`（单篇 `packages.md` 就有 44 KB）里按需读取。本技能的 SKILL.md 也遵守同一条预算。
+**`dsh-doc` 是路由层，不是手册。** 它的 `SKILL.md` 只有 44 行、约 4.9 KB，知识来源优先级为：运行时探针 → 装机文档（`$DSH_INSTALL_DIR/docs/`）与包源码 → 两者都拿不到时明说「未验证」。**上游是有意不写 API 的**：技能正文超过 **8192 字符**会被 tool-result pruner 砍到只剩首尾，所以它把细节全放在 `references/`（单篇 `packages.md` 就有 54 KB）里按需读取。本技能的 SKILL.md 也遵守同一条预算。
 
 两者解决的问题域不同，不是替代关系：
 
@@ -33,7 +33,7 @@ DSH 自 0.2.2-rc.1 起把四个创作类 skill（含 `cordis-plugin-development`
 | 写 Web Client / UI 插件（slots、theme token、chat row、图标与详情页） | `dsh-doc`（本技能**明确不做 UI**） |
 | 连 MCP server、写 agent preset | `dsh-doc` |
 | 离线查 API 手册、要能直接照抄的 TS 模板 | **本技能** |
-| 想知道「从哪个版本起改了什么」的累积清单 | **本技能**（`12b`/`12c`/`12d`/`12e`） |
+| 想知道「从哪个版本起改了什么」的累积清单 | **本技能**（`12b` ~ `12f`） |
 | 在 Claude Code / Codex / Cursor 等**非 DSH 宿主**里改 DSH 插件 | **本技能**（`dsh-doc` 依赖装机路径与探针，换宿主不可用） |
 | 需要一份 seam 全景图 / capability 分层设计模式 | **本技能**（`08*`） |
 

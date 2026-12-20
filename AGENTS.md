@@ -69,8 +69,8 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
 2. **Inspect**: read the new `docs/upgrade-guide/<version>/<name>/guide.md` files on
    `https://github.com/deepseek-ai/deepseek-harness` (master branch for alpha/rc; tag-pinned
    raw URLs otherwise).
-3. **Filter for plugin-dev relevance**: of the ~12 upgrade guides per minor cycle, typically
-   only 3–6 do. The rest are about DeepSeek account UI, Desktop keyboard shortcuts, internal
+3. **Filter for plugin-dev relevance**: of the 20–33 upgrade guides per minor cycle, typically
+   only a handful do. The rest are about DeepSeek account UI, Desktop keyboard shortcuts, internal
    seams, etc. — don't widen `SKILL.md` to cover them.
 4. **Apply**: edit `References/` with the substantive changes and add a row to the
    matching `References/12*-migration-errors.md` table (open a new `12x` file when the
@@ -94,7 +94,7 @@ Recorded here so they survive across releases; CHANGELOG.md only logs *what* cha
   disclosure`, archived) cites this exact 8192-character threshold as the reason to move
   recipes out of the leading file. Consequences: `SKILL.md` now carries only routing rules,
   the eleven invariants, a version-evolution summary, a task→file index and a pre-delivery
-  checklist; `References/` grew from 12 to 25 numbered docs, split rather than rewritten
+  checklist; `References/` grew from 12 to 35 numbered docs, split rather than rewritten
   (`03`/`03b`/`03c`, `05`/`05b`, `06`/`06b`, `07`/`07b`, `08`/`08b`/`08c`, `09`/`09b`, plus
   new `12`/`12b`/`13`/`14`/`15`). `scripts/verify.sh` gates the budget so it cannot regress.
   **Do not "improve" a doc by letting it grow past 8,192 characters — split it.**

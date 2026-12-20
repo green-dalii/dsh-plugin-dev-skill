@@ -4,7 +4,7 @@
 > SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 > 源指南目录：**rc.4 没有新增任何升级指南**——不存在 `docs/upgrade-guide/v0.3.0-rc.3/` 目录，rc.3 → rc.4 的 `docs/` diff 为空。篇名索引见 `13-upgrade-guides.md`，原文总目录：https://github.com/deepseek-ai/deepseek-harness/tree/master/docs/upgrade-guide 。
 
-rc.4 是**纯版本号发布**：450 个 `package.json` 只改 `version` 字段（`0.3.0-rc.3 → 0.3.0-rc.4`），**没有任何依赖、配置或接口变更**——cordis 仍 **4.2.1**（`vendor/` 逐文件 diff 为空）、pi-ai 仍 1.9.0。全部 `ctx.*` 服务、`defineTool` 契约、事件与错误码事实**继续有效**，不要为这一版重写任何规则。
+rc.4 基本是**版本号发布**：450 个 `package.json` 只改 `version` 字段（`0.3.0-rc.3 → 0.3.0-rc.4`），**没有依赖或配置变更**——cordis 仍 **4.2.1**（`vendor/` 逐文件 diff 为空）、pi-ai 仍 1.9.0；唯一的接口面改动是下面这条 `bash` 工具参数 schema。全部 `ctx.*` 服务、`defineTool` 契约、事件与错误码事实**继续有效**，不要为这一版重写任何规则。
 
 ## 唯一的实质改动：Bash 工具的 `description` 参数
 

@@ -43,7 +43,7 @@
 
 **框架继承事件**（低频，知道即可；标注的是分发模式）：
 - 通知型：`internal/plugin`、`internal/status`、`internal/service`、`internal/dispatch`、`internal/commit`（程序化更新时在生命周期切换**之前**持久化原始配置；`noSave` 的更新不触发）
-- waterfall 拦截：`internal/config`（解析插件配置）、`internal/update`（签名 `(this: Fiber, config: any, next: () => void): void`——cordis **4.1.0** 起 `noSave` **不再传入监听器**（它仍是 `Fiber.update()` 的第二个实参）；跳过 `next()` 即否决，且 `next` **只能同步调用**——上游 loader 的迁移就是把 `await next()` 改成 `next()`）、`internal/get` / `internal/set`（经 ctx 代理读写服务）、`loader/patch-context`（同样只同步调用）
+- waterfall 拦截：`internal/config`（解析插件配置）、`internal/update`（签名 `(this: Fiber, resolvedConfig: any, next: () => Awaitable<void>): Awaitable<void>`——cordis **4.1.0** 起 `noSave` **不再传入监听器**（它仍是 `Fiber.update()` 的第二个实参）；跳过 `next()` 即否决；cordis **4.2.1** 起 `next` 返回 `Awaitable<void>`，可以 `await next()`（4.1.0 时只能同步调用——上游 loader 曾把 `await next()` 改成 `next()`））、`internal/get` / `internal/set`（经 ctx 代理读写服务）、`loader/patch-context`（同样只同步调用）
 - bail：`internal/listener`（注册监听器前，非 null 结果替换注册）
 - 其它（通知型）：`loader/config-update`、`loader/entry-init`、`loader/partial-dispose`、`loader/volatile-update`、`hmr/change`、`hmr/reload`
 

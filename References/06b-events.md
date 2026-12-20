@@ -90,9 +90,8 @@ declare module '@deepseek-ai/cordis' {
 | `tools/change` | emit | **0.3.0 起**：根注册表被选择或卸载时触发；监听者抛错会**回滚选择**并再触发 |
 | `exec-hosts/change` | emit | **0.3.0 起**：执行主机注册/注销（**无载荷**），在 `list()` / `get(handle)` 已反映变化**之后**触发；监听器失败只记日志、不回滚 |
 | `tools/ptc-dispatch-log` | waterfall | PTC mode 桥接子调用的持久化内容副本 |
-| `agent/created` | serial | agent 创建：按序 await 后才 resolve，抛错则创建失败并跳过后续监听器；payload 含 `source`（`'startup'` / `'resume'`）与 `signal` |
+| `agent/created` | serial | agent 创建：按序 await 后才 resolve，抛错则创建失败并跳过后续监听器；payload 含 `source`（`SessionStartSource` 四值，见下）与 `signal` |
 | `agent/disposed` / `agent/status` | emit | agent 生命周期与状态观测 |
-
 | `agent/pre-step` | waterfall | 每步前拦截或替换进入该步的消息 |
 | `agent/request-error` | waterfall | 单次请求失败的重试策略（返回 `{ kind: 'retry' }` 或委托 `next()`） |
 | `agent/error` | emit | 某轮某步失败：`{ agent, turn, step, error }`（`error` 原样透传） |
@@ -108,7 +107,7 @@ declare module '@deepseek-ai/cordis' {
 | `schedule/resolve-agent` | waterfall | 0.2.2-alpha.2 起：定时任务解析执行 Agent |
 | `forge/providers-changed` | parallel | 0.2.2-alpha.2 起：Forge 提供方集合变化 |
 | `session/created` / `session/disposed` | emit | 会话创建 / 销毁 |
-| `session/event` | emit | 持久化会话事件流：`turn/*`、`step/*`、`tool/call`、`tool/result`、`assistant/chunk` 都是它的 `event.type` |
+| `session/event` | emit | 持久化会话事件流：`turn/*`、`step/*`、`tool/call`、`tool/result`、`assistant/message`、`assistant/attempt` 都是它的 `event.type` |
 | `session/flush` | parallel | 落盘与遥测的并发刷新 |
 | `agent/inbox/{inserted,claimed,discarded}` | emit | Agent 收件箱逐消息通知（插入 / 认领 / 丢弃） |
 | `ptc-runtime/state-lost` | emit | 保留状态的 PTC 环境**永久不可用**；payload `{ runtime, owner }` |
@@ -129,7 +128,7 @@ declare module '@deepseek-ai/cordis' {
 
 - **`agent/request` 不再是公开事件**（rc.1 起）：只剩 `agent-loop` 派发、`compaction-basic` 监听。**依赖它替换冻结模型调用配置的插件必须改造**——改用 `agent/request-error` 或 `llm/stream`。
 - **新增**：`llm/models-updated`（emit）、`plugin-manager/operation`（parallel）、`plugin-manager/update-state`（emit）、`schedule/resolve-agent`（waterfall）、`forge/providers-changed`（parallel）。
-- **`session/attachment` 载荷变更**（rc.3）：由 `{ sessionId, attachmentId }` 改为 `{ sessionId, attachment }`（含 `attachmentId` / `mediaType` / `bytes` / `width` / `height`）。
+- **`session/attachment` 是 Remote 方法（非 Cordis 事件）**（0.2.1-rc.3）：载荷由 `{ sessionId, attachmentId }` 改为 `{ sessionId, attachment }`（完整 `ImageAttachmentRef`）。
 - **`session/event` 新增事件类型 `team/mode`**（alpha.3）：读 `event.type` 做穷尽分支的消费方要补上它。
 - **Session 批量 append**（0.2.2-rc.3）：`Session.append()` 增加数组重载 `append([[type, data], ...])`。批量提交**先提交整批再按序发布**，观察者看到的 `session.seq` 已含完整批次。**包装或替换 `Session.append`（含测试替身）必须实现两个重载**。
 - **`internal/update` 监听器签名收窄**（cordis 4.1.0）：由 `(config, noSave, next)` 改为 **`(config, next)`**。
@@ -141,6 +140,6 @@ declare module '@deepseek-ai/cordis' {
 - **弃用**：`agent/request` 不再建议新增监听者——provider / model / effort 在步骤准备期即固定，监听者必须原样保留三者。替代是 `agent/request-error`（重试）与 `agent/pre-step`（准入）。见 `02b` §3。
 - **新增**：`tools/change`（根注册表选择/卸载）、`exec-hosts/change`（执行主机注册/注销，无载荷）。
 - **投影帧语义变化**：批量 `session.append` **只发一帧**（末成员 seq），客户端可见单元首次多发一帧；更早的抢读不再抑制帧。详见 `08d` §2。
-- **`agent/created` 的 `source`** 取 `'startup'`（新建）或 `'resume'`（恢复）。
+- **`agent/created` 的 `source`** 取 `'startup'`（新建）/ `'resume'`（恢复）/ `'clear'` / `'compact'`。
 
 > 本主题的官方文档链接见 `06-services.md` 末尾。

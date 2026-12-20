@@ -15,12 +15,12 @@
 | 读 `IncompatiblePlugin` / `PluginCompatibility` 的 `peers` 字段 | 0.2.1-alpha.3 起改名为 `requirements`（键是 `engines.dsh` 或 peer 包名） |
 | HMR profile 下用 `dsh plugin ... add <已装包名>` 想升级 | 0.2.1-alpha.2 起返回 `already-installed`，不改 profile 文件；须先 `remove` 再 `add`。处理 `ManagementError['code']` 时加分支 |
 | **在 `dsh-tools` 行写 `mode` / `maxParallelSubCalls`** | 0.2.1-rc.2 起这两个配置字段**已删除**，加载时直接拒绝。执行方式改由 executor 插件行决定（`03c-tools-pipeline.md` §9） |
-| **调用 `ctx.tools.presentAs('native' \| 'ptc' \| 'both')`** | 0.2.1-rc.2 起该方法**已移除**；同一进程内 PTC / native 并存改由挂不同的 executor 插件实现 |
+| **调用 `ctx.tools.presentAs('native' \| 'ptc' \| 'both')`** | 0.2.2-alpha.2 起该方法**已移除**；同一进程内 PTC / native 并存改由挂不同的 executor 插件实现 |
 | **在 `system-prompt/assemble` 里增删工具声明 / 读 `assembly.tools`** | 0.2.1-rc.2 起该 waterfall **不携带工具数组**，`assembly.tools` 是 `undefined`（读到就崩）。改用注册项的 `when` 条件（`03c-tools-pipeline.md` §7） |
 | **程序化调用条件工具时不带 `toolSet`** | 0.2.1-rc.2 起模型调用只走该步的准入集合；无 `toolSet` 的调用返回 `UNKNOWN_TOOL`。先 `await ctx.tools.resolve({ agent, modelSelection, signal })`，用完 `toolSet.dispose()` |
 | **`when` 条件抛错** | 整轮以 `TOOL_ACTIVATION_FAILED` 结束；条件应返回布尔而不是抛异常 |
 | **监听 `agent/request` 事件** | 0.2.1-rc.1 起该事件**不再公开**（降级为未声明事件）；改用 `agent/request-error` 或 `llm/stream` |
-| **`ctx.sessionProjections.register(def)` 不 await** | 0.2.1-rc.2 起返回的是 **thenable 的 `Promise<ProjectionHandle<S>>`**（不是原生 Promise，`instanceof Promise` 为 `false`）；必须 await 并持有 handle，状态读取用 `handle.stateOf(session)`；`stateOf(session, key)` 已废弃 |
+| **`ctx.sessionProjections.register(def)` 不 await** | 0.2.2-alpha.2 起返回的是 **thenable 的 `Promise<ProjectionHandle<S>>`**（不是原生 Promise，`instanceof Promise` 为 `false`）；必须 await 并持有 handle，状态读取用 `handle.stateOf(session)`；`stateOf(session, key)` 已废弃 |
 | **在 `session/created` 监听器里写 Session 或做 Agent 相关工作** | 0.2.1-rc.2 起 `Session.append()` 在实例进入 `SessionStore` 且 `session/created` 同步派发完成前**拒绝写入**；且该期间 `ctx.agents.get(session.id)` 返回 `undefined`。把写操作移到 setup 或 `agent/created`；0.2.3-alpha.3 起自建 Session 先建 Session data 再 `prepare`（见 `12c`） |
 | **构造辅助 LLM 请求时用未声明的 `purpose`** | 0.2.2-alpha.2 起 `purpose` 由可声明合并的 `LlmRequestPurposeMap` 派生；未声明的 purpose **类型检查不过**。加载生产方声明包，或 `declare module '@deepseek-ai/dsh-llm/types'` 扩充 |
 | **手写 `PtcRuntime.programFormat` 联合类型** | 0.2.1-rc.2 起该类型扩展出 `'script'`；从 `@deepseek-ai/dsh-ptc-runtime` 导入 `PtcProgramFormat`，别手写 |
@@ -35,7 +35,7 @@
 | **等 `fiber.update()` 之后又去 `await fiber.await()`** | cordis **4.1.0** 起 `update()` 返回 `Awaitable<void>`，**直接 `await fiber.update(config)` 即可**；早期版本返回 `void` 时才需要 `fiber.await()` |
 | **按下标比较 `LoggerLevel`** | cordis 4.1.0 起数值重排为 `ERROR=0` / **`WARN=1`** / **`INFO=2`** / `DEBUG=3`（旧版 `INFO=1` / `WARN=2`）；按数字大小判级别的 exporter 会静默错位，请用枚举名比较 |
 | **按旧签名实现 `internal/update` 监听器** | cordis 4.1.0 起监听器签名是 `(config, next)`，**`noSave` 不再传入**（它仍是 `Fiber.update()` 的第二个实参） |
-| **给 `LlmError` 构造函数传提供方自有错误码** | 0.2.2-rc.3 起构造参数类型收紧为 `BuiltinLlmFailureCode`（`LLM_FAILURE_CODES` 的键 + `HTTP_<number>`）。自有码改用 **`LlmError.fromFailure(failure, options?)`** |
+| **给 `LlmError` 构造函数传提供方自有错误码** | 0.2.2-alpha.2 起构造参数类型收紧为 `BuiltinLlmFailureCode`（`LLM_FAILURE_CODES` 的键 + `HTTP_<number>`）。自有码改用 **`LlmError.fromFailure(failure, options?)`** |
 | **`ctx.tools.guard()` 只返回 `string`** | 仍合法，但 0.2.2-rc.3 起可返回 `ToolGuardDenial`（`{ reason, info? }`）把结构化错误身份一并持久化 |
 | **读审批拒绝结果时只看 message** | 0.2.2-rc.3 起审批拒绝带 `{ name: 'ApprovalError', code: 'APPROVAL_REJECTED' \| 'APPROVAL_CANCELLED' \| 'APPROVAL_UNAVAILABLE' }`；用 `error.code` 分支，别解析文案 |
 | **工具体缺上下文时抛普通 `Error`** | 改用 **`ToolContextUnavailableError`**（code `TOOL_CONTEXT_UNAVAILABLE`），语义是"调用方无法纠正"，message 要指明缺哪个上下文 |

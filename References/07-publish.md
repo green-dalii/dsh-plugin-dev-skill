@@ -71,8 +71,8 @@ profile 目录含三个文件：
 
 profile manifest 从不需要手写：
 
-- `web`、`headless`、`sdk`、`sdk-minimal`、`acp` 首次使用时自动从**随附模板**初始化（如 `web` = base + web-app）。
-- `dsh --profile <name> --from-default-profile <template>` 从随附模板派生新的自定义 profile：**只把模板当前的 bundle 列表复制进新 manifest，依赖为空、用户 patch 为空**；目标名不能是随附名（另有保留的 `desktop`），且目标目录必须不存在。
+- `web`、`headless`、`sdk`、`sdk-minimal`、`acp`、`sdk-preset`、`cua-mcp` 首次使用时自动从**随附模板**初始化（如 `web` = base + web-app）。
+- `dsh --profile <name> --from-default-profile <template>` 用随附模板**替换**同名自定义 profile：在 staging 目录里复制它的 bundle 列表，就位后才删掉旧目标目录（含依赖、patch）——会**覆盖**同名 profile。目标名不能是随附名。
 - `dsh plugin` 为其他名称初始化一个以 base 为基础的 profile，并维护其中已安装的 bundle 列表。
 - bundle 加载失败**不是致命的**：无法解析、不可读、未声明 `dsh.bundle`、或 DSH peer 不兼容且未豁免的 bundle 会被**跳过**（仍留在 `dsh.profile.bundles` 里，记入 `skippedBundles`，每次启动打印一次），其余 bundle 保持顺序；profile manifest 与用户 patch 的错误仍会让启动失败。
 

@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Updated](https://img.shields.io/badge/updated-2026--12--20-informational)](CHANGELOG.md)
-[![Skill version](https://img.shields.io/badge/skill-0.14.0-brightgreen)](VERSION)
+[![Skill version](https://img.shields.io/badge/skill-0.14.1-brightgreen)](VERSION)
 [![deepseek-harness on GitHub](https://img.shields.io/github/stars/deepseek-ai/deepseek-harness?logo=github&label=deepseek-harness)](https://github.com/deepseek-ai/deepseek-harness)
 [![Docs](https://img.shields.io/badge/Docs-DeepSeek%20Harness-blue)](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -187,14 +187,15 @@ Notes:
 
 ## Self-Verification
 
-`scripts/verify.sh` is the project's own quality gate. It checks four things:
+`scripts/verify.sh` is the project's own quality gate. It checks five things:
 
 1. **Version consistency**: `VERSION`, `SKILL.md` frontmatter `metadata.version` and the latest `CHANGELOG.md` heading must be equal; the README badges are separately cross-checked — `skill-<ver>` against `VERSION`, and the release tag in the SDK badge against `metadata.sdk-baseline`.
 2. **SKILL.md frontmatter legality**: `name` is kebab-case (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), `description` and `metadata.{version, upstream, sdk-baseline}` are present.
 3. **Upstream URL liveness**: every URL in `*.md` that points to `deepseek-harness.github.io`, `github.com/deepseek-ai/`, `github.com/cordiverse`, `arxiv.org`, `registry.npmjs.org`, or `raw.githubusercontent.com` must return exactly `200`. Transient CDN `000` responses are retried up to twice before failing.
 4. **Reading budget & index integrity**: `SKILL.md` and every `References/*.md` is at most **8,192 characters** — the `compaction-tool-result-pruner` threshold (`thresholdChars: 8192`, `headChars: 4096`, `tailChars: 1024`; identical in the `standard`, `ptc` and `cordis` presets). A skill is delivered as a tool result, so anything over the line loses its middle on context compaction. The same check asserts `SKILL.md` routes to exactly the files that exist under `References/`.
+5. **Baseline declaration & cross-reference integrity**: every `References/*.md` must declare the same SDK baseline as `metadata.sdk-baseline` (checked in its first six lines), and every `References/*.md` named in the live docs (`SKILL.md`, READMEs, AGENTS.md, CONTRIBUTING.md, References) must exist.
 
-macOS bash 3 compatible. Honors `SKIP_FRONT=1`, `SKIP_VERSION=1`, `SKIP_URLS=1`, `SKIP_BUDGET=1` for partial runs.
+macOS bash 3 compatible. Honors `SKIP_FRONT=1`, `SKIP_VERSION=1`, `SKIP_URLS=1`, `SKIP_BUDGET=1`, `SKIP_BASELINE=1` for partial runs.
 
 ```sh
 bash scripts/verify.sh   # exits 0 on green, 1 on any drift

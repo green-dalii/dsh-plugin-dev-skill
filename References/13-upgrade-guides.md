@@ -4,7 +4,7 @@
 
 > 本文件收录两类「本技能之外」的信息：① 上游升级指南原文在哪、哪些篇与本技能相关；② 官方文档入口。
 > 与上游内置 skill **`dsh-doc`** 的分工（**重要：两者并存，不是替代关系**）独立成篇 `13b-dsh-doc-division.md`。
-> 哪些版本改了什么，见 `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` / `12e-migration-errors.md` 与各篇 References；本文件只负责「去哪读原文」。
+> 哪些版本改了什么，见 `12b-migration-errors.md` / `12c-migration-errors.md` / `12d-migration-errors.md` / `12e-migration-errors.md` / `12f-migration-errors.md` 与各篇 References；本文件只负责「去哪读原文」。
 
 ## 0. 官方文档入口
 
@@ -41,7 +41,7 @@ Client/Web UI 的 `client-hmr-plugin-events-stream` / `session-panel-entries` / 
 
 ### 0.2.3-alpha.2（30 篇）/ alpha.3（24 篇）/ alpha.4（22 篇，后补）
 
-**alpha.2 目录在 `dsh-v0.2.3-alpha.4` 标签下才出现**，alpha.3 目录同理。**alpha.4 目录到 `dsh-v0.3.0-rc.2` 标签才出现**——目录名按「离开的版本」命名，所以它的内容其实是 **0.3.0-alpha.1 那一版发布的改动**。
+**目录是后补的**：按标签核对，`v0.2.3-alpha.2/` 的 30 篇到 `dsh-v0.2.3-alpha.3` 才齐，`v0.2.3-alpha.3/`（24 篇）到 `dsh-v0.2.3-alpha.4`，`v0.2.3-alpha.4/`（22 篇）到 `dsh-v0.3.0-alpha.1`。
 
 - **alpha.2 补漏（已进正文）**：`tool-registry-roots` / `apply-patch-default-on` / `bundle-row-package-selection` / `cordis-inspect-providers-host-runner` / `sdk-cordis-inspect` / `invalid-tool-arguments-code` / `office-tools-renamed-document` / `sqlite-event-rows` / `time-context-reminder` / `workspace-changes-timeout` / `headless-session-preset`。
 - **alpha.3 新增（已进正文）**：`session-store-package` / `session-data-package` / `session-construction-data` / `session-empty-seed` / `tool-call-parent` / `cordis-emit-error-isolation` / `cordis-listener-removal-snapshot` / `ptc-state-loss` / `pi-ai-model-catalog` / `pi-ai-request-defaults` / `message-feedback-live-sessions`。
@@ -67,7 +67,7 @@ Client/Web UI 的 `client-hmr-plugin-events-stream` / `session-panel-entries` / 
 
 ## 3. 其它入口
 
-PTC 运行时子系统（自 0.2.1-alpha.1 起从 `code-runtime` 改名）与 Claude Code Mods 兼容层（0.2.1-alpha.1 新增的实验性 bridge，**仅仓库**）：https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/ptc-runtime 与 https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/claude-code-mods.md 。
+PTC 运行时子系统（0.2.0 起从 `code-runtime` 改名为 `ptc-runtime`）与 Claude Code Mods 兼容层（0.2.1-alpha.1 新增的实验性 bridge，**仅仓库**）：https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/ptc-runtime 与 https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/claude-code-mods.md 。
 
 - 源码仓库：https://github.com/deepseek-ai/deepseek-harness
 - 本技能自身：https://github.com/green-dalii/dsh-plugin-dev-skill （版本见仓库根 `VERSION`；载入后自查流程见 `15-self-update.md`）

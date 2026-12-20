@@ -95,31 +95,31 @@ Loader 支持 `!!js` 标签，用于必须在加载时计算的配置值：
 
 - **0.2.1 起**：开启 dev directory 监听后，HMR 还能在源码变更时刷新**包入口与依赖映射**，并正确重载仍在运行的原入口——配置层以外的二次重启通常不再需要。
 
-## 7. 把配置放上 Web 设置页（可选）
+## 7. 实时配置表单（Volatile + settings）
 
-Web 的「插件配置」页以 settings 命名空间为键配对：Host 半侧用 `ctx.settings.installSection()` 注册命名空间，浏览器半侧注册同名卡片，两侧自动配对（Host 未服务的命名空间不渲染任何东西）。
+`ctx.settings` 是 `SettingsForms`（公开面：`configure` / `prepareDocument` / `describe` / `update` / `replace` / `mutate`），**没有** `installSection`。当前模型：在 `Config` 里把可热改字段标成 `Volatile<T>`（`.volatile()`），表单由活跃 profile 条目自动投影；编辑经 `form.mutate(operations, expectedRevision)` 落到 ConfigEditor 并触发 volatile HMR。
 
 ```ts
-export function apply(ctx: Context, config: Config) {
-  let source = () => config            // 权威配置源，由 setSource 更新
-  ctx.inject(['settings'], (settingsCtx) => {
-    settingsCtx.settings.installSection(ctx, 'my-plugin', Config, config, {
-      setSource: (current) => { source = current },        // 用户写入后成为权威值
-      onChange: () => { rebuild(source()) },               // 重新判定派生事实
-      validate: (value) => { assertReachable(value.endpoint) },  // schema 表达不了的约束：拒绝写入
-    })
-  })
+import type { Volatile } from '@deepseek-ai/cordis'
+import z from '@deepseek-ai/schemastery'
+
+export interface Config { retries: Volatile<number> }
+export const Config = z.object({ retries: z.number().step(1).min(0).default(3).volatile() })
+
+export function apply(ctx: Context, config: Config): void {
+  ctx.on('loader/volatile-update', () => ctx.logger.info('Retry limit: %d', config.retries.get()))
 }
 ```
 
-- `installSection` 的第 4 个参数（这里的 `config`）就是 `cordis.yml` 里的配置，作为组装层 `base` 与回退值；用户文档层叠在它之上。没有 settings provider 时照常工作（`ctx.inject` 保证可选）。
-- `validate` 在**写入**时拒绝，而不是留到下次使用才发现。
-- 字段上加 `role('secret')` 的值不会出现在任何响应里。
-- 完整示例（含浏览器半侧与打包要求）见官方 Cookbook。
+- 读 `.get()`；需要一致快照时在操作开始时读一次。跨字段校验写 `.check()`（Host 持久化前跑，不进序列化表单 schema）。
+- 每个实例要唯一 profile 条目 id。base bundle 已挂 `settings` 与 `config-editor`；自定义 profile 先读这两包 README。
+- `role('secret')` 让值不出现在表单响应里；凭据走 credentials 域。
+- 改一个字段 → 存 → 检查 profile patch、下一次消费、插件实例 identity 不变、重启后仍在；非法值被拒且文件与活值都不变。
+- 自定义设置页从 Plugins 页 owner 拿 `form.state` 与 `form.mutate(ops, expectedRevision)`；Host 校验完整 Config 并经 ConfigEditor + volatile HMR 落盘。页面注册见 `packages/client/ui-plugin-manager/README.md#configuration-pages`；原文 `docs/cookbook/adding-a-settings-card.md`。
 
-## 8. Loader 1.0.0-rc.9 / Include 1.2.0：YAML 与条目解析（0.2.3-alpha.2）
+## 8. Loader / Include 1.2.1：YAML 与条目解析（0.2.3-alpha.2）
 
-`@deepseek-ai/cordis-plugin-loader`（Loader **1.0.0-rc.9**）与 `@deepseek-ai/cordis-plugin-include`（Include **1.2.0**）在 `Include` 与 `parseEntryYaml` 中均按 **YAML 1.2 core schema** 解析（不再是 js-yaml 的 JSON schema）：`0b101` 现在读成字符串 `'0b101'`（不再是数字 5）；空的 `!!js` 标量变成空表达式 → `undefined`。
+`@deepseek-ai/cordis-plugin-loader`（Loader **1.2.1**）与 `@deepseek-ai/cordis-plugin-include`（Include **1.2.1**）在 `Include` 与 `parseEntryYaml` 中均按 **YAML 1.2 core schema** 解析（不再是 js-yaml 的 JSON schema）：`0b101` 现在读成字符串 `'0b101'`（不再是数字 5）；空的 `!!js` 标量变成空表达式 → `undefined`。
 
 **条目选项校验**（不合规即整条拒绝）：`name` 必须是字符串，`group` 必须是布尔，`disabled` 必须是布尔或 `!!js` 表达式，`group: true` **必须带 `config` 列表**（可为空），`inject` 是字符串列表或映射，`isolate` 是映射且值只能为 `true` 或字符串。被拒条目**不阻断兄弟条目**；required 条目（如 `webserver`）被拒会**终止启动**，其余只告警。Include 文件里某条目不是映射 → **整个文件被拒**。含 `:` 的 id 仍被接受。错误位置写成 `file:line:column`。模块找不到 → `ModuleNotFoundError`（不再带 `imported from`），但 `code` 仍是 `ERR_MODULE_NOT_FOUND`。
 

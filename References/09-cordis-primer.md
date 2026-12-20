@@ -2,12 +2,12 @@
 
 > SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
 >
-> 精简提炼自 reference/cordis-primer、reference/cordis-api/*（context/events/fiber/registry/service/inherited）。ctx API 与分发模式已逐条对照本地 `@deepseek-ai/cordis` **4.1.0** 类型定义核实。
+> 精简提炼自 reference/cordis-primer、reference/cordis-api/*（context/events/fiber/registry/service/inherited）。ctx API 与分发模式已逐条对照本地 `@deepseek-ai/cordis` **4.2.1** 类型定义核实。
 >
 > **4.1.0 相对 4.0.6-alpha.1 的变化（上一个基线）**：`src/*.ts` 有 6 个文件变动（`context.ts` / `events.ts` / `fiber.ts` / `logger.ts` / `reflect.ts` / `utils.ts`），公开 API 层面要注意三点：
 > - **`Fiber.update()` 返回类型 `void` → `Awaitable<void>`**：loaded 路径会 `return fiber.restart()` / `task`，所以**可以直接 `await fiber.update(cfg)`**（见 §7）。
 > - **`LoggerLevel` 数值重排**：`ERROR=0` / **`WARN=1`** / **`INFO=2`** / `DEBUG=3`（4.0.x 是 `INFO=1` / `WARN=2`）。按数字下标比大小的 exporter 会静默错位——请用枚举名比较。
-> - **`internal/update` 监听器签名收窄**：`(config, noSave, next)` → **`(config, next)`**；`noSave` 仍是 `Fiber.update()` 的第二个实参，但不再传给监听器。
+> - **`internal/update` 监听器签名收窄**：`(config, noSave, next)` → **`(config, next)`**；`noSave` 仍是 `Fiber.update()` 的第二个实参，但不再传给监听器。`next` 在 4.2.1 返回 **`Awaitable<void>`**，事件自身也返回 `Awaitable<void>`（可 `await next()`）。
 > - **4.2.0（稳定版）/ 4.2.1 复核**：以上三点 API 与 ctx/分发模式仍保留；`4.2.0-alpha.2` 起 `emit` 错误隔离与监听器移除快照的新语义见 `06b-events.md` §6。cordis `4.2.0-alpha.3 → 4.2.0` 只动了版本号（`vendor/cordis/src` 九个文件与 alpha.4 标签逐字节相同）；`4.2.0 → 4.2.1`（DSH `0.3.0-rc.3` 随附，`0.3.0-rc.4` 同）同样**只动版本号**，`vendor/cordis/src` 无任何改动。
 >
 > 其余为内部重构（`symbols.caller` 新增；reflect 条目由 `fiber` 改为 `ctx` 并新增 `dependents` / `release` / `isolate`；hook 表改用无原型对象；`Context.baseUrl` 类型放宽为 `string | undefined`），普通插件无需改代码。
@@ -17,7 +17,7 @@
 > - `fiber.effectiveConfig`（getter）—— 读取现有激活 / update 生命周期**发布**的配置对象（不克隆、不重新解析）；取代直接读 `fiber.config`。
 > - `fiber.resolveConfig(config)` —— 公开的配置求值入口：按本 fiber 的 `internal/config` hooks 与运行时 schema 求值并校验候选配置，**但不发布结果、不替换原始输入、不提交易失引用**。原先的私有 `_resolveConfig` 已移除。
 >
-> **4.0.4 相对 4.0.2 的公开 API 差异也很小**：新增类型导出 `Volatile` / `VolatileSnapshot`；`Fiber.update()` 在该版改为返回 `void`（**4.1.0 又改回 `Awaitable<void>`**，见上）；`'internal/update'` 监听器签名在该版收窄为 `next: () => void`（同步）。
+> **4.0.4 相对 4.0.2 的公开 API 差异也很小**：新增类型导出 `Volatile` / `VolatileSnapshot`；`Fiber.update()` 在该版改为返回 `void`（**4.1.0 又改回 `Awaitable<void>`**，见上）；`'internal/update'` 监听器签名在该版收窄为 `next: () => void`（4.2.1 起 `next` 可为 `Awaitable<void>`，见上）。
 >
 > **拆分说明**：`## 4. ctx API 速查（框架继承面 + 常用）` 已独立为同目录的 `09b-cordis-ctx-api.md`；本文件保留原编号（§1–§3、§5–§9），内容未改动。
 
@@ -74,7 +74,7 @@ interface Plugin.Base<T> {
 ## 6. Service 基类
 
 - 子类构造时 `super(ctx, name)`，立即注册为 `ctx.<name>`，随所属 fiber 自动移除。
-- 静态 symbol 键（一般不用碰）：`Service.init`（构造后运行的方法）、`Service.check`（可用性谓词）、`Service.invoke`（可调用服务体，如 `ctx.logger()`）、`Service.config`（拦截配置虚类型）、`Service.extend`、`Service.tracker`、`Service.resolveConfig`。
+- 静态 symbol 键（一般不用碰）：`Service.init`（构造后运行的方法）、`Service.check`（可用性谓词）、`Service.invoke`（可调用服务体，如 `ctx.logger()`）、`Service.metadata`（拦截配置虚类型）、`Service.extend`、`Service.tracker`、`Service.mergeIntercept`、`Service.resolveIntercept`。
 - `declare module '@deepseek-ai/cordis' { interface Context { <name>: <Type> } }` 提供类型（不产生运行时接线）。
 
 ## 7. Fiber
@@ -91,7 +91,7 @@ interface Plugin.Base<T> {
 
 ## 8. Loader 配置细节
 
-- `@deepseek-ai/cordis-plugin-loader` **1.0.0-rc.9**；`@deepseek-ai/cordis-plugin-include` **1.2.0**（`!!js`→表达式节点）。
+- `@deepseek-ai/cordis-plugin-loader` **1.2.1**；`@deepseek-ai/cordis-plugin-include` **1.2.1**（`!!js`→表达式节点）。
 - Include/`parseEntryYaml`：YAML 1.2 core schema（非 js-yaml JSON schema）；`0b101` → `'0b101'` 字符串；空 `!!js` 标量 → 空表达式 → `undefined`。
 - 校验：`name` string、`group` boolean、`disabled` boolean/`!!js`、`group:true` 需 `config` 列表（可空）、`inject` string[] 或映射、`isolate` 映射值 `true`/string；拒条目不影响同级，必需条目（如 `webserver`）停启动、其余告警，Include 条目非 mapping 整文件拒，含 `:` 的 id 仍接受，错带 `file:line:column`。
 - 缺模块：`ModuleNotFoundError`（无 `imported from`），`code` 仍 `ERR_MODULE_NOT_FOUND`。

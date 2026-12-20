@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Updated](https://img.shields.io/badge/updated-2026--12--20-informational)](CHANGELOG.md)
-[![Skill version](https://img.shields.io/badge/skill-0.14.0-brightgreen)](VERSION)
+[![Skill version](https://img.shields.io/badge/skill-0.14.1-brightgreen)](VERSION)
 [![deepseek-harness on GitHub](https://img.shields.io/github/stars/deepseek-ai/deepseek-harness?logo=github&label=deepseek-harness)](https://github.com/deepseek-ai/deepseek-harness)
 [![Docs](https://img.shields.io/badge/Docs-DeepSeek%20Harness-blue)](https://deepseek-harness.github.io/deepseek-harness/develop/basic/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -47,7 +47,7 @@
 1. 创作模式调 `cordis_inspect`，确认当前版本 `ctx.sessions` / `ctx.storage` 的真实签名。
 2. 本技能给出 `defineTool` / service 骨架与铁律——副作用归 effect 托管、用 `inject` 而不是 `ctx.get`、所有可调值进 `Config`——于是第一版草稿就已经符合规范。
 3. 创作模式用 `plugin_manager` 的 `install_bundle` 装进 profile，并读回 `application: applied`。
-4. 遇到不认识的 API 时，[`References/12b-migration-errors.md`](References/12b-migration-errors.md) / [`12c-migration-errors.md`](References/12c-migration-errors.md) / [`12d-migration-errors.md`](References/12d-migration-errors.md) / [`12e-migration-errors.md`](References/12e-migration-errors.md) 告诉你它是从哪个版本开始变的，[`References/00b-rename-glossary.md`](References/00b-rename-glossary.md) 给出旧名到现名的对照，[`References/13-upgrade-guides.md`](References/13-upgrade-guides.md) 给出上游指南原文链接。
+4. 遇到不认识的 API 时，[`References/12b-migration-errors.md`](References/12b-migration-errors.md) / [`12c-migration-errors.md`](References/12c-migration-errors.md) / [`12d-migration-errors.md`](References/12d-migration-errors.md) / [`12e-migration-errors.md`](References/12e-migration-errors.md) / [`12f-migration-errors.md`](References/12f-migration-errors.md) 告诉你它是从哪个版本开始变的，[`References/00b-rename-glossary.md`](References/00b-rename-glossary.md) 给出旧名到现名的对照，[`References/13-upgrade-guides.md`](References/13-upgrade-guides.md) 给出上游指南原文链接。
 
 分流不是靠运气：[`SKILL.md`](SKILL.md) §0 内置了这张分工表，两个技能都加载的 Agent 会按任务自己选，而不是猜。
 
@@ -68,7 +68,7 @@
 
 ## 你能得到什么
 
-- **心智模型先行**：Cordis「可逆效应 + 反应式余效应」理论，凝练成 10 条任何插件作者都必须遵守的铁律。
+- **心智模型先行**：Cordis「可逆效应 + 反应式余效应」理论，凝练成 11 条任何插件作者都必须遵守的铁律。
 - **覆盖五类插件面**：`tool`（`defineTool`）、`llm`（adapter）、`service`（definition + provider + consumer）、`event`（dispatch modes）、`bundle`（profile + manifest + Plugin Manager）。
 - **模板对照真实 SDK 类型校验过**：代码样例在撰写时对照基线 SDK 校验，且就是维护者自己使用的那几段。
 - **跨版本记忆**：一张按发布累积的破坏性变更表，Agent 知道某个 API *什么时候*变过，而不用每次重新踩坑。
@@ -187,14 +187,15 @@ git clone https://github.com/green-dalii/dsh-plugin-dev-skill.git <你的技能�
 
 ## 自检能力
 
-`scripts/verify.sh` 是本项目自身的质量门。它检查四件事：
+`scripts/verify.sh` 是本项目自身的质量门。它检查五件事：
 
 1. **版本一致**：`VERSION`、SKILL.md frontmatter `metadata.version`、最新 CHANGELOG 标题三者必须相等；README 徽章另做交叉核对——`skill-<ver>` 对 `VERSION`，SDK 徽章里的 release tag 对 `metadata.sdk-baseline`。
 2. **SKILL.md frontmatter 合法**：`name` 必须是 kebab-case（`^[a-z0-9]+(?:-[a-z0-9]+)*$`）；`description` 与 `metadata.{version, upstream, sdk-baseline}` 必须存在。
 3. **上游 URL 存活**：`*.md` 内所有指向 `deepseek-harness.github.io`、`github.com/deepseek-ai/`、`github.com/cordiverse`、`arxiv.org`、`registry.npmjs.org` 与 `raw.githubusercontent.com` 的 URL 必须返回**恰好 `200`**。CDN 临时 `000` 会重试两次才判失败。
 4. **阅读预算与索引完整性**：`SKILL.md` 与每个 `References/*.md` 不超过 **8,192 字符**——即 `compaction-tool-result-pruner` 的阈值（`thresholdChars: 8192`、`headChars: 4096`、`tailChars: 1024`，`standard` / `ptc` / `cordis` 三个 preset 相同）。技能是通过 tool result 送达模型的，超过这条线就会在上下文压缩时丢掉中间部分。同一项检查还会验证 `SKILL.md` 恰好路由到 `References/` 中实际存在的文件。
+5. **基线声明与跨文件引用**：每个 `References/*.md` 的开头六行内必须声明与 `metadata.sdk-baseline` 相同的基线；活文档（`SKILL.md`、README、AGENTS.md、CONTRIBUTING.md、References）里提到的每个 `References/*.md` 都必须存在。
 
-macOS bash 3 兼容；支持 `SKIP_FRONT=1` / `SKIP_VERSION=1` / `SKIP_URLS=1` / `SKIP_BUDGET=1` 局部跳过。
+macOS bash 3 兼容；支持 `SKIP_FRONT=1` / `SKIP_VERSION=1` / `SKIP_URLS=1` / `SKIP_BUDGET=1` / `SKIP_BASELINE=1` 局部跳过。
 
 ```sh
 bash scripts/verify.sh   # 绿灯退出 0；任何漂移退出 1

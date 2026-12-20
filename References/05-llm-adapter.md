@@ -83,7 +83,7 @@ async function* exampleChunks(): AsyncIterable<StreamChunk> {
 - 每个 `block-start` 必有对应 `block-end`；块重组由 assembler 负责，适配器只需发出格式正确的分片。
 - `index` 按块首次出现的流顺序从 0 递增；同一块的每次 delta 复用该 index。
 - `tool-call` 的 `arguments` 全程是**原始 JSON 字符串**（流式片段用 `argumentsDelta`）；提供方返回已解析对象时，`block-end` 要重新 stringify。
-- `block-start` / `block-end` 的 `blockType` 取 `ContentBlockType`，适配器只产出模型输出角色（`text`、`reasoning`、`tool-call` 等）。注意 `tool-result` **已不再是内容块**（工具结果现在是一等消息），`tool-addition` / `tool-removal` 只用于 developer 消息，都不是适配器的输出角色。
+- `block-start` 的 `blockType` 与 `block-end` 的 `block.type` 取 `ContentBlockType`，适配器只产出模型输出角色（`text`、`reasoning`、`tool-call` 等）。注意 `tool-result` **已不再是内容块**（工具结果现在是一等消息），`tool-addition` / `tool-removal` 只用于 developer 消息，都不是适配器的输出角色。
 - 品牌类型（branded）字段必须用导出的构造器，不能直接传普通字符串：`ToolCallId('...')`、`ReasoningEffortId(...)` 或 `brandString<T>()`。
 - `usage` 必须在 `finish` 前；`finish` 后不再发出任何内容。稳健做法：缓冲 finish/usage 直到提供方流结束标记再统一 flush（应对结尾仅含 usage 的分片）。
 - `usage` 各计数互不重叠：`inputTokens` 只含未缓存输入，缓存命中单列 `cacheReadTokens`/`cacheWriteTokens`（计费输入为三者之和）；`reasoningTokens` 已含在 `outputTokens` 内，汇总时不得重复相加。提供方把缓存折进 `prompt_tokens`（DeepSeek）时要自行扣除。
