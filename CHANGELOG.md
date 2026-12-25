@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-25
+
+首次发布到 npm（`dsh-plugin-dev-skill`）。技能事实与 SDK 基线（`0.4.0-alpha.1`）不变，本轮增加分发层并重写 README。
+
+### 新增
+
+- **`package.json`**：npm 元数据、`files` 白名单、`bin`、`engines`（Node ≥ 18）与 `publishConfig`（public、registry.npmjs.org）；`prepublishOnly` 跑 `npm test`。
+- **`bin/install.mjs`**：零依赖安装器。默认把 `SKILL.md`、`VERSION`、`References/` 装到 `$DSH_HOME/skills/dsh-plugin-dev-skill`（默认 `~/.dsh/skills`）；支持 `--project`、`--dir <skills-dir>`、`--force`、`--version`、`--help`。`--project` 从 cwd 向上找到最近含 `.git` 的目录（无 `.git` 则退回 cwd），对齐 DSH 的项目根定义。已有副本以暂存目录换入，换入失败就回滚；符号链接（git 检出）原样保留；同名但非本技能的目录默认拒绝。
+- **`test/install.test.mjs`**：8 项 `node:test` 测试，覆盖默认/自定义/项目路径（含 git 根解析）、就地更新、非技能目录拒绝与 `--force`、符号链接保护、CLI 参数。
+- 中英 README 加入 **npm 版本徽章**与 **npm 月下载量徽章**；宿主兼容徽章收束为「DSH 实测基线」与「Agent Skills 标准」两枚。
+
+### 变更
+
+- **`README.md` / `README.zh-CN.md` 重写**：从按文件罗列的长文改成一条主线——一句话定位、`npx` 快速开始、五个插件面与 11 条铁律、与创作模式的分工、npm/git 两种安装、可执行的自检、精简结构树、6 条 FAQ。修正旧稿中残留的 `0.3.0-rc.4` / cordis `4.2.1` 基线与过时上游 tag 链接；正文链接改为绝对 GitHub URL，确保 npm 包页上同样可点。
+- **`SKILL.md` frontmatter 合标准**：删去 DSH 专有的 `whenToUse` 键，把「何时加载」并入 `description`（371 字符，标准上限 1024），补 `license: MIT`；只保留 `name` / `license` / `description` / `metadata` 四个标准字段，官方 `skills-ref validate` 可过。DSH 仍从 description 得到同一触发提示。
+- **`scripts/verify.sh`**：frontmatter 检查新增「仅允许 Agent Skills 标准字段」与 description 1..1024 字符上限；新增第 6 项 npm 包元数据检查（`package.json` 的 name/version 对齐 `SKILL.md`/`VERSION`、`files` 覆盖技能载荷、`bin` 存在、双语 README 带 npm 徽章与链接），可用 `SKIP_NPM=1` 跳过。
+- **CI**：`verify` 任务增加 `npm test` 与 `npm pack --dry-run`。
+- **`AGENTS.md`**：仓库不再描述为「没有运行时代码」；允许改动清单加入 `package.json`、`bin/`、`test/`；记录 npm 分发与安装器的设计取舍。
+- **`CONTRIBUTING.md`**：验证命令加入 `npm test` 与 `npm pack --dry-run`；发版清单加入 `package.json` 版本与 `npm publish`。
+- **`VERSION`**、`SKILL.md` `metadata.version`、README `skill-` 徽章：`0.15.0 → 0.16.0`。
+
+### 修正
+
+- 按上游 `docs/subsystems/skills.md` 与 `13b` 核对 README：`cordis_inspect` 与 Plugin Manager 并非创作模式专属（标准 preset 同样提供），创作模式的差异在 persona、顺序与技能排除；DSH 项目根取最近的含 `.git` 祖先；发现根补全 `$DSH_AGENTS_HOME/skills`；`verify.sh` 不再被描述为能判断语义对错。
+- 把安装器的「原子替换」表述改为「暂存换入 + 失败回滚」：两次 `rename` 之间崩溃并非不可分割的事务。
+
 ## [0.15.0] - 2026-12-25
 
 SDK 基线由 `dsh-v0.3.0-rc.4` 升到 **`dsh-v0.4.0-alpha.1`**（经 rc.5）。alpha.1 含 851 个提交、5,497 个文件；cordis `4.2.1 → 4.2.2-alpha.3`、pi-ai `1.9.0 → 1.11.0`（跨 1.10.0）、Loader/Include `1.2.1 → 1.2.2-alpha.3`。上游在 alpha.1 标签补齐了此前未见的指南目录（`v0.3.0-rc.2/` +7 → 11、`v0.3.0-rc.3/` +5、`v0.3.0-rc.4/` +13、`v0.4.0-alpha.1/` 11；`rc.5` 无目录），**逐条按 tag 源码核实这些变化全部在 alpha.1 落地**。

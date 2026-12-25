@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # scripts/verify.sh — 跑本仓库的基线复核：版本三处一致 / URL 200 / SKILL frontmatter 合法 /
-#                    阅读预算（单文件 ≤ 8192 字符）、索引完整性、基线声明一致与跨文件引用完整。
+#                    阅读预算（单文件 ≤ 8192 字符）、索引完整性、基线声明一致、跨文件引用完整
+#                    与 npm 包元数据（名称/版本/files/bin/README 徽章）。
 # 用途：
 #   - 本地发版前最后一步；
 #   - 让任何 Agent 在怀疑 SKILL.md 与官方 DSH 不一致时，可用此脚本在几秒内复核。
@@ -9,7 +10,8 @@
 #       该检查留作本地（见 CONTRIBUTING.md §开发与验证）。
 #
 # 设计：所有检查默认跑；用环境变量关闭：
-#       SKIP_URLS=1 / SKIP_FRONT=1 / SKIP_VERSION=1 / SKIP_BUDGET=1 / SKIP_BASELINE=1。
+#       SKIP_URLS=1 / SKIP_FRONT=1 / SKIP_VERSION=1 / SKIP_BUDGET=1 / SKIP_BASELINE=1 /
+#       SKIP_NPM=1。
 # 退出码：0 = 全绿；非 0 = 有失败项。
 # macOS bash 3.12 兼容（不用 mapfile / 不用 bashisms）。
 
@@ -40,6 +42,15 @@ if [ "${SKIP_FRONT:-0}" != "1" ]; then
       if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n)){console.error("name not kebab-case: "+n);ok=false}
     }
     if(!has(/^description:/m)){console.error("missing description");ok=false}
+    else {
+      const desc=(ym.match(/^description:\s*(.+)$/m)||[])[1]||"";
+      if(desc.length<1||desc.length>1024){console.error("description length "+desc.length+" outside Agent Skills limit (1..1024)");ok=false}
+    }
+    // Agent Skills frontmatter allows only these top-level keys; unknown fields fail strict validators.
+    const allowed=new Set(["name","description","license","compatibility","metadata","allowed-tools"]);
+    for(const k of [...ym.matchAll(/^([A-Za-z0-9_-]+):/gm)].map(m=>m[1])){
+      if(!allowed.has(k)){console.error("non-standard frontmatter field: "+k);ok=false}
+    }
     if(!has(/^metadata:/m)){console.error("missing metadata");ok=false}
     else {
       const m=ym.match(/^metadata:\n((?:  .*\n?)+)/m);
@@ -193,7 +204,49 @@ if [ "${SKIP_BASELINE:-0}" != "1" ]; then
   fi
 fi
 
-# ---------- 6. 收尾 ----------
+# ---------- 6. npm 包元数据与 README 徽章 ----------
+# npm 是分发渠道，docs 仍是单一事实源：包名/版本必须与 SKILL.md 和 VERSION 一致，
+# files 必须真的把 SKILL.md、VERSION、References 和安装器打进 tarball。
+if [ "${SKIP_NPM:-0}" != "1" ]; then
+  echo "==[6] npm package metadata + badges =="
+  if node -e '
+    const fs=require("fs");
+    let ok=true;
+    const say=(m)=>{console.error(m);ok=false};
+    const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));
+    const version=fs.readFileSync("VERSION","utf8").trim();
+    const skill=fs.readFileSync("SKILL.md","utf8");
+    const skillName=(skill.match(/^name:\s*(.+)$/m)||[])[1]||"";
+    const skillVersion=(skill.match(/^  version:\s*(.+)$/m)||[])[1]||"";
+    if(pkg.name!==skillName) say("package.json name "+pkg.name+" != SKILL.md name "+skillName);
+    if(pkg.version!==version) say("package.json version "+pkg.version+" != VERSION "+version);
+    if(skillVersion!==version) say("SKILL.md metadata.version "+skillVersion+" != VERSION "+version);
+    if(!pkg.license) say("package.json license missing");
+    if(!pkg.repository||!pkg.homepage) say("package.json repository/homepage missing");
+    const bin=pkg.bin&&pkg.bin[pkg.name];
+    if(bin!=="bin/install.mjs") say("package.json bin must map "+pkg.name+" to bin/install.mjs");
+    if(!fs.existsSync("bin/install.mjs")) say("bin/install.mjs is missing");
+    const files=Array.isArray(pkg.files)?pkg.files:[];
+    for(const f of ["SKILL.md","VERSION","References/","bin/install.mjs"]){
+      if(!files.includes(f)) say("package.json files is missing "+f);
+    }
+    if(!pkg.publishConfig||pkg.publishConfig.access!=="public") say("publishConfig.access must be public");
+    for(const f of ["README.md","README.zh-CN.md"]){
+      if(!fs.existsSync(f)) continue;
+      const t=fs.readFileSync(f,"utf8");
+      if(!t.includes("img.shields.io/npm/v/"+pkg.name)) say(f+" has no npm version badge");
+      if(!t.includes("img.shields.io/npm/dm/"+pkg.name)) say(f+" has no npm downloads badge");
+      if(!t.includes("https://www.npmjs.com/package/"+pkg.name)) say(f+" has no npm package link");
+    }
+    process.exit(ok?0:1);
+  ' 2>&1; then
+    green "✓ npm package metadata matches VERSION/SKILL.md; files, bin and both READMEs carry npm badges"
+  else
+    red "✗ npm package metadata check failed (see node output above)"; fail=1
+  fi
+fi
+
+# ---------- 7. 收尾 ----------
 echo
 if [ "$fail" -eq 0 ]; then
   green "verify.sh: ALL GREEN"

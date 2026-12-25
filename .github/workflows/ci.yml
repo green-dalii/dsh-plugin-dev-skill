@@ -17,6 +17,12 @@ jobs:
       - name: Baseline check (frontmatter / version triple + badges / URL 200 / char budget + index)
         run: bash scripts/verify.sh
 
+      - name: npm installer tests
+        run: npm test
+
+      - name: npm tarball contains the skill payload
+        run: npm pack --dry-run
+
       - name: Spot-check the running DSH sources still match what we document
         # 仅做信号性检查；不作为门控因为 SDK 是私有 npm 包，不能在公开 CI 上直接安装。
         # 检查 git tag 是否存在、是否对应一个 release、是否引用某个 version。

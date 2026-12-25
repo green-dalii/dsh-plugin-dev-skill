@@ -1,0 +1,52 @@
+{
+  "name": "dsh-plugin-dev-skill",
+  "version": "0.16.0",
+  "description": "Agent skill for DeepSeek Harness plugin development: 37 compact references, 11 invariants, copy-ready SDK templates, and a cross-version migration ledger pinned to DSH 0.4.0-alpha.1.",
+  "keywords": [
+    "agent-skills",
+    "ai-agent",
+    "claude-code",
+    "codex",
+    "cordis",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-skill",
+    "plugin-development"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "green-dalii",
+    "url": "https://github.com/green-dalii"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/green-dalii/dsh-plugin-dev-skill.git"
+  },
+  "homepage": "https://github.com/green-dalii/dsh-plugin-dev-skill#readme",
+  "bugs": {
+    "url": "https://github.com/green-dalii/dsh-plugin-dev-skill/issues"
+  },
+  "bin": {
+    "dsh-plugin-dev-skill": "bin/install.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "VERSION",
+    "References/",
+    "bin/install.mjs",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "verify": "bash scripts/verify.sh",
+    "prepublishOnly": "npm test"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

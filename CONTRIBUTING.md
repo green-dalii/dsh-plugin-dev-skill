@@ -39,13 +39,14 @@
 
 | 位置 | 需要更新什么 |
 |---|---|
-| `VERSION`（单行，如 `0.4.0`） | 技能版本号。**必须与 `SKILL.md` frontmatter 的 `metadata.version`、以及 `CHANGELOG.md` 最新条目标题三处一致** |
+| `VERSION`（单行，如 `0.16.0`） | 技能版本号。**必须与 `SKILL.md` frontmatter 的 `metadata.version`、`CHANGELOG.md` 最新条目标题、`package.json` 的 `version` 四处一致** |
+| `package.json` | `name` 与 frontmatter 一致，`version` 与 `VERSION` 一致；改技能载荷时同步 `files`/`bin` |
 | `SKILL.md` frontmatter `metadata` | 同步 `version` 与 `sdk-baseline` |
-| `README.md` / `README.zh-CN.md` 徽章行 | `updated-YYYY--MM--DD`（更新日期，双连字符转义）；`DeepSeek Harness-<版本>`（本轮实测适配的 DSH 版本） |
+| `README.md` / `README.zh-CN.md` 徽章行 | `updated-YYYY--MM--DD`（更新日期，双连字符转义）；`DeepSeek Harness-<版本>`（本轮实测适配的 DSH 版本）；`skill-<版本>`；npm 版本与月下载量徽章（shields.io 自动取 npm 数据，只需保持包名正确）与文件树 |
 | `SKILL.md` 顶部「SDK 基线」 | 实测所用的 `@deepseek-ai/*` 版本（含 cordis 版本） |
 | `References/00-INDEX.md` | 「SDK 基线」说明与术语对照表（上游重命名备忘） |
 | `CHANGELOG.md` | 新增版本条目（[Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式） |
-| git | 提交、打 tag（`vX.Y.Z`）并推送 |
+| git + npm | 提交、打 tag（`vX.Y.Z`）并推送；`npm publish`（`publishConfig` 固定 registry.npmjs.org，`prepublishOnly` 自动先跑 `npm test`）。发布前先 `npm whoami --registry https://registry.npmjs.org` |
 
 > `VERSION` 是 Agent 在载入技能时用于比对更新的依据（见 `SKILL.md` §1 与 `References/15-self-update.md`），所以**发版必须同步它**，否则更新检查会失效。
 
@@ -59,7 +60,15 @@ curl -sL "https://img.shields.io/badge/DeepSeek%20Harness-0.2.0--rc.2-blue" | gr
 
 ## 开发与验证
 
-本仓库为纯文档项目，无构建步骤。但涉及 `SKILL.md` 或参考文档中的代码模板变更时，请**实测**验证，不要只做纸面检查：
+本仓库以文档为主，另带一个零依赖 npm 安装器（`bin/install.mjs`）；没有构建步骤。任何改动先跑一键门禁与安装器测试：
+
+```sh
+bash scripts/verify.sh   # 版本/frontmatter/npm 元数据/URL 200/阅读预算/引用完整性
+npm test                 # 安装器 8 项测试（Node ≥ 18）
+npm pack --dry-run       # 确认 tarball 只带技能载荷、README、CHANGELOG、LICENSE 与安装器
+```
+
+涉及 `SKILL.md` 或参考文档中的代码模板变更时，请**实测**验证，不要只做纸面检查：
 
 ```sh
 # 1. 类型检查：把模板写成 .ts，用真实 SDK 的类型定义跑 tsc --strict
@@ -73,11 +82,12 @@ grep -rhoE "https://(deepseek-harness\.github\.io|github\.com/deepseek-ai)[^ )>\
 # 3. 作为技能加载：用真实 DSH skill 注册表挂载本目录，确认 list() / get() 正常
 #    （@deepseek-ai/dsh-skill + @deepseek-ai/dsh-skill-filesystem，customSkillDirs 指向本目录父级）
 
-# 4. 版本号三处一致性（不一致会让载入时的更新检查失效）
+# 4. 版本号四处一致性（不一致会让载入时的更新检查失效）
 V=$(tr -d '[:space:]' < VERSION)
 M=$(grep -m1 '^  version:' SKILL.md | sed 's/.*version: *//')
 C=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
-[ "$V" = "$M" ] && [ "$V" = "$C" ] && echo "✓ version $V consistent" || echo "✗ mismatch: $V / $M / $C"
+P=$(node -p 'require("./package.json").version')
+[ "$V" = "$M" ] && [ "$V" = "$C" ] && [ "$V" = "$P" ] && echo "✓ version $V consistent" || echo "✗ mismatch: $V / $M / $C / $P"
 ```
 
 注意：官方文档站发布 `develop/**`、`guide/**` 与 `reference/**`（`architecture` 已在 `/reference/` 发布、`lsp`/`slots`/`skills`/`scope`/`commands`/`ptc-runtime` 等子系统页也已发布）；仅 `glossary`、`defensive-patterns` 与 0.2.0 新增的多数 `subsystems/*`（`deliverables`、`mcp`、`ssh`、`browser-use`、`computer-use`、`otel`、`product-telemetry`、`boot`、`voice-input`、`office-kit` 等；`office-to-pdf` 已于 0.2.2-alpha.3 改名为 `office-kit`）**仅存在于仓库**，引用时应给出 GitHub 源码链接。**事件矩阵**不再有独立页面：上游 2026-12-13 退役了 `docs/event-producer-consumer*.md`，事件声明改为生成进各子系统页面的 `cordis-surface` 区块。

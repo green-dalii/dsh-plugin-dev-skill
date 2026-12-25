@@ -5,10 +5,12 @@
 
 ## What this repository is
 
-This is a **documentation-only skill pack** for the **DeepSeek Harness (DSH) Plugin Dev Skill**
-(id `dsh-plugin-dev-skill`). There is no runtime code here — the deliverable is a single
-`SKILL.md` that an AI coding agent loads into its context window when developing a DSH plugin,
-plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`.
+This is a **documentation-first skill pack** for the **DeepSeek Harness (DSH) Plugin Dev Skill**
+(id `dsh-plugin-dev-skill`). The deliverable is a single `SKILL.md` that an AI coding agent loads
+into its context window when developing a DSH plugin, plus the operating manual in `References/`.
+The only runtime code is a zero-dependency npm installer (`bin/install.mjs`) that copies those
+files into a skills directory; the npm tarball is built from the same sources. Verify with
+`bash scripts/verify.sh` and `npm test`.
 
 ## Mandatory flow on entry
 
@@ -25,6 +27,8 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
    - `SKILL.md` YAML frontmatter is legal (kebab-case `name`, `description`, full `metadata`),
    - the version triple `VERSION` / `SKILL.md` `metadata.version` / `CHANGELOG.md` heading
      agrees, and the README badges match it,
+   - `package.json` name/version/files/bin agree with the skill, and both READMEs carry npm
+     version + monthly-download badges,
    - every `References/*.md` declares the same SDK baseline as `metadata.sdk-baseline`,
    - every `References/*.md` named anywhere in the repo exists (no dangling cross-references),
    - official docs URLs return 200 (with CDN retry),
@@ -38,8 +42,10 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
 | `SKILL.md` | Yes — this is the **index layer** (routing rules, invariants, task→file table). Keep it under 8,192 characters. Bump the frontmatter `metadata.version` and add a `CHANGELOG.md` entry in the same edit; if a change does not fit, put it in `References/` and add a route. |
 | `References/*.md` | Yes — the operating manual. Each file's top line states the SDK baseline it was last checked against; keep it in sync. **Never let one exceed 8,192 characters: split instead.** |
 | `VERSION` | Single-line version. Must match `SKILL.md` `metadata.version` and the newest `CHANGELOG.md` heading. |
+| `package.json` | Yes — npm metadata. `name` must equal the frontmatter `name`; `version` must equal `VERSION`; keep `files`, `bin` and `engines` accurate. |
+| `bin/install.mjs` / `test/` | Yes — zero-dependency installer and its `node:test` suite. Run `npm test` after changing either. |
 | `CHANGELOG.md` | Append a new `[X.Y.Z]` block under `[Unreleased]`. Follow [Keep a Changelog](https://keepachangelog.com/) conventions — record *what* changed, not *why*. The "why" goes here in `AGENTS.md` §Design decisions. |
-| `README.md` / `README.zh-CN.md` | Yes — keep badges (`updated-YYYY--MM--DD`, `DeepSeek Harness-<sdk version>`, `skill-<version>`) and the file tree in sync with `SKILL.md` and `VERSION`. |
+| `README.md` / `README.zh-CN.md` | Yes — keep badges (`updated-YYYY--MM--DD`, `DeepSeek Harness-<sdk version>`, `skill-<version>`, npm version + monthly downloads) and the file tree in sync with `SKILL.md`, `VERSION` and `package.json`. Use absolute GitHub links for files: npm renders the same README. |
 | `scripts/verify.sh` | Yes — but treat changes here as touching the project's CI gate. Verify locally before pushing. |
 | `AGENTS.md` | Yes — this file (incl. Design decisions below). |
 | `examples/` (deleted in 0.6.3) | No directory exists. If you think you need one, see Design decisions below. |
@@ -133,6 +139,25 @@ Recorded here so they survive across releases; CHANGELOG.md only logs *what* cha
   maintenance work onto a file that adds no value once `SKILL.md` is solid. If a future
   contributor wants to add an `examples/`, they should first argue why `SKILL.md` couldn't
   carry that information.
+- **npm distribution with a tiny installer** (since 0.16.0): npm is a delivery channel, not a
+  second source of truth. `package.json` ships the exact skill payload (`SKILL.md`, `VERSION`,
+  `References/`) plus `bin/install.mjs`, a zero-dependency Node ≥ 18 CLI (`npx -y
+  dsh-plugin-dev-skill`). It installs to `$DSH_HOME/skills/dsh-plugin-dev-skill`, `--project`
+  targets the nearest `.git` root (DSH's project-root rule; cwd if none), and `--dir <skills-dir>`
+  serves any Agent Skills host. Re-runs stage a new copy and roll back if the swap fails (two
+  renames, not a crash-atomic transaction); symlinked git checkouts are left alone; a foreign
+  folder with the same name needs `--force`. A CLI was chosen over a DSH plugin entry because the
+  skill targets every Agent Skills host and must remain DSH-agnostic; a data-only package was
+  rejected because an `npm i` copy lands in `node_modules`, where skill discovery never looks.
+  `verify.sh` gates `package.json` against `SKILL.md`/`VERSION`, enforces standard frontmatter
+  fields, and requires npm badges in both READMEs. README links are absolute GitHub URLs so the
+  npm package page renders them intact; compatibility badges collapsed to DSH-baseline + Agent
+  Skills to keep the first screen readable.
+- **Standard Agent Skills frontmatter** (since 0.16.0): `SKILL.md` carries only `name`, `license`,
+  `description`, `metadata`, the fields the official spec allows. The DSH-only `whenToUse` key was
+  folded into `description` (371 characters, under the spec's 1024 limit) so strict validators and
+  picky hosts accept the folder; DSH still gets the when-to-use cue from the description.
+  `verify.sh` enforces the allowed field set and the description limit.
 - **UI-layer breaking renames live in `References/14-workflow-and-scope.md` only, not in the manual body** (since 0.7.0, relocated in 0.9.0):
   the 0.2.1-rc.1 ~ 0.2.2-alpha.2 cycle renamed a lot of Client-UI surfaces (context menus,
   Slot paths, `fileDrag` injection, web file download, reasoning `rawText`). `SKILL.md` has
