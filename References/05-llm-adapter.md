@@ -2,7 +2,7 @@
 
 > 精简提炼自 develop/practice/llm-adapter、reference/cookbook/adding-an-llm-adapter、reference/subsystems/llm-streaming。
 > 参考实现：`packages/llm/llm-deepseek`（直接 HTTP + SSE，`eventsource-parser` 分帧）、`packages/llm/llm-pi-ai`（封装 LLM 库）。
-> 术语以 `@deepseek-ai/dsh-llm` **0.3.0-rc.4**（cordis **4.2.1**）的类型为准：工具调用 id 是 `ToolCallId`，旧名 `CallId` 已删除、SDK 不再导出。**0.2.2-alpha.2 起 `GenerateOptions.purpose` 改为声明式**（`LlmRequestPurposeMap`），见 §4。逐版本变化见 `References/00-INDEX.md`。
+> 术语以 `@deepseek-ai/dsh-llm` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）的类型为准：工具调用 id 是 `ToolCallId`，旧名 `CallId` 已删除、SDK 不再导出。**0.2.2-alpha.2 起 `GenerateOptions.purpose` 改为声明式**（`LlmRequestPurposeMap`），见 §4。逐版本变化见 `References/00-INDEX.md`。
 
 ## 1. 概述
 
@@ -76,7 +76,7 @@ async function* exampleChunks(): AsyncIterable<StreamChunk> {
 }
 ```
 
-分片全集（封闭联合类型，新增变体会在每个消费方触发编译错误）：`block-start`、`text-delta`、`reasoning-delta`（`{ index, text }`，推理/思考内容，与可见文本分开）、`tool-call-delta`、`block-end`、`usage`、`finish`。`finish.reason` 还可为 `{ kind: 'max-tokens' }` 或带 `failure` 的 `{ kind: 'error' | 'aborted' }`。
+分片全集（封闭联合类型，新增变体会在每个消费方触发编译错误）：`block-start`、`text-delta`、`reasoning-delta`（`{ index, text }`，推理/思考内容，与可见文本分开）、`tool-call-delta`、`block-end`、`usage`、`finish`。`finish.reason` 还可为 `{ kind: 'max-tokens', maxTokens? }` 或带 `failure` 的 `{ kind: 'error' | 'aborted' }`；**0.4.0-alpha.1 起** `finish` 可带成功响应的 `requestId`/`traceId`，失败的 `LlmFailure` 也带 `traceId`。`maxTokens` 是运行时为放进上下文窗口把上限调低后实际用的值。
 
 关键规则：
 
@@ -86,6 +86,7 @@ async function* exampleChunks(): AsyncIterable<StreamChunk> {
 - `block-start` 的 `blockType` 与 `block-end` 的 `block.type` 取 `ContentBlockType`，适配器只产出模型输出角色（`text`、`reasoning`、`tool-call` 等）。注意 `tool-result` **已不再是内容块**（工具结果现在是一等消息），`tool-addition` / `tool-removal` 只用于 developer 消息，都不是适配器的输出角色。
 - 品牌类型（branded）字段必须用导出的构造器，不能直接传普通字符串：`ToolCallId('...')`、`ReasoningEffortId(...)` 或 `brandString<T>()`。
 - `usage` 必须在 `finish` 前；`finish` 后不再发出任何内容。稳健做法：缓冲 finish/usage 直到提供方流结束标记再统一 flush（应对结尾仅含 usage 的分片）。
+- **输出上限会自动收窄（0.4.0-alpha.1 起）**：`LlmRuntime.stream()` 按模型 `contextWindow` 计算 `room = contextWindow − input`、余量 `min(32768, room ÷ 4)`，上限取 `min(maxTokens, room − margin)`（不低于 `min(1024, maxTokens)`）；适配器只需声明正确的 `contextWindow`/`maxTokens`。
 - `usage` 各计数互不重叠：`inputTokens` 只含未缓存输入，缓存命中单列 `cacheReadTokens`/`cacheWriteTokens`（计费输入为三者之和）；`reasoningTokens` 已含在 `outputTokens` 内，汇总时不得重复相加。提供方把缓存折进 `prompt_tokens`（DeepSeek）时要自行扣除。
 
 ## 4. GenerateOptions 与模型元数据

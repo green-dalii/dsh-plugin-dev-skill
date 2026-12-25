@@ -1,4 +1,4 @@
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 # 03d · PTC 模式与运行时细节（`ctx.ptcRuntime` / `run_code`）
 
@@ -6,7 +6,7 @@
 
 ## 1. PTC 模式怎么切
 
-> ⚠️ **执行方式由选中的根注册表决定**：`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**，`ctx.tools.presentAs()` **已移除**，`DSH_TOOLS_MODE` **不再读取**；三种随附 profile 全部继承 native 根。
+> ⚠️ **执行方式由选中的根注册表决定**：`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**，`ctx.tools.presentAs()` **已移除**，`DSH_TOOLS_MODE` **不再读取**；随附 profile 默认 native 根，`ptc` preset 自带 `tool-registry-ptc`。
 
 切到 PTC 执行的完整 CLI 形态（native 执行**不需要** overlay）：
 
@@ -32,7 +32,7 @@ dsh --profile headless --patch ./ptc.yml "task"
 
 - `@deepseek-ai/dsh-ptc-runtime-node` 的默认 `executionMode` 由 `per-call` 改为 **`persistent-in-memory`**；配合默认 `replScoped`，实际跑的是 scoped REPL，上报格式为 `scoped-repl`。
 - 每个存活 Agent 持有一个 Node 进程；顶层绑定带入后续调用；顶层 `return` 被拒绝；最后一个顶层表达式语句作为完成值；模块加载用 `await import(...)`，不要用 `require`。
-- **只有省略 `executionMode` 的条目受影响**（默认 profile 的 PTC mode、workflow-ptc 脚本、直接使用 runtime 的消费者）。要保留旧行为，用 patch：`- id: ptc-runtime` / `config: { executionMode: per-call }`；**patch 会整体替换 config**，务必复制已有字段。
+- **只有省略 `executionMode` 的条目受影响**（默认 profile 的 PTC mode、直接使用 runtime 的消费者）。要保留旧行为，用 patch：`- id: ptc-runtime` / `config: { executionMode: per-call }`；**patch 会整体替换 config**，务必复制已有字段。
 - ⚠️ 另一篇指南 `v0.2.2-rc.1/ptc-scoped-repl-default` 是更早的**不同**改动（对已用 `persistent-in-memory` 的条目翻转 `replScoped`），不要与本条混淆。
 
 ### 3.1 禁用 Node API（0.3.0 起）
@@ -40,6 +40,11 @@ dsh --profile headless --patch ./ptc.yml "task"
 `@deepseek-ai/dsh-ptc-runtime-node` 新增配置项 **`disableNodeApi`**（默认 `false`）。置 `true` 时，**程序可见的 API 面被限制为** ECMAScript 内建、标准定时器、`console`、`inspect`、`Image` 与宿主绑定；`import` / `require` 被拒绝，`scoped-repl` 与 `vm-script` 下禁止字符串 / Wasm 代码生成。
 
 > ⚠️ 这是**表层限制，不是安全隔离**——OS 层收敛仍由 `sandbox` 负责。`disableNodeApi: true` 配 `executionMode: per-call` 会在**加载时**直接拒绝。
+
+### 3.2 提权继承与 `tools:sdk`（0.4.0-alpha.1 起）
+
+- **`run_code` 获得沙箱提权后，程序内的嵌套工具调用沿用该权限**：子调用带 `parent: { token: exec.token, host: exec.host }`，同一执行树无需二次审批（提权提示改为「approves this complete program and its nested tool calls」）；远端主机的提权只批准该主机上的绑定工具。受约束的 PTC 运行时还会从内层工具 schema 中省略规范的 `sandbox_permissions` / `justification`（`definition.parameters` 仍含、仍校验）。
+- **`tools:sdk` 改为逐工具分节**：每个工具给说明、入参与 `tools.<name>: (args: …) => Promise<…>` 签名，不再是单个 `declare const tools` 接口 / `ToolArgsMap`。
 
 ## 4. Bootstrap 协议 6（0.3.0 起）
 

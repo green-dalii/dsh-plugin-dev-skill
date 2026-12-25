@@ -1,6 +1,6 @@
 # 01 · DSH 架构总览
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 精简提炼自官方文档（guide + develop/basic/publish + CLI 参考 + architecture）。目标：建立“DSH 是什么、插件如何被加载与组合”的整体地图。
 
@@ -49,7 +49,7 @@ profile 目录含：`package.json`（树外插件依赖 + `dsh.profile` manifest
 
 > **0.2.0 变更**：manifest 的 `patchReload` 字段已删除（残留无效）。HMR 现在由 YAML 组合决定——`dsh-base` 默认挂 `@deepseek-ai/dsh-hmr` 且 `root: []`，故 base 系 profile 配置热重载默认开、源码模块热替换仍需把 `root` 改为 `["."]`；`headless`/`sdk`/`acp` 显式 `disabled: true`，`sdk-minimal` 没有 hmr 行。组合包加载失败（无法解析、没声明 `dsh.bundle`、DSH peer 不兼容且未豁免）会被**跳过**并记入 `skippedBundles`，不再让启动失败。
 
-随发行版交付的组合包：`dsh-base`（`web`/`headless`/`sdk`/`acp` 的共享第一层）、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-acp-app`，以及刻意不应用 base 的独立配置树 `dsh-sdk-minimal`。它们先从 dsh 安装目录解析，再从 profile 自身的 `node_modules` 解析；pnpm 只管理树外包。
+随发行版交付的组合包：`dsh-base`（`web`/`headless`/`sdk`/`acp` 的共享第一层）、`dsh-web-app`、`dsh-headless`、`dsh-sdk-app`、`dsh-acp-app`，以及刻意不应用 base 的独立配置树 `dsh-sdk-minimal`、`dsh-sdk-preset`、`dsh-cua-mcp`。它们先从 dsh 安装目录解析，再从 profile 自身的 `node_modules` 解析；pnpm 只管理树外包。
 
 ## 4. 配置层顺序（决定生效配置）
 
@@ -97,7 +97,7 @@ profile 目录含：`package.json`（树外插件依赖 + `dsh.profile` manifest
 5. `packages/core/agent-loop` — 实现公开 `Agent` 约定的具体 driver（`ctx.agentLoop`）；**0.3.0 起工厂方法私有化**，只把工厂注册到 `ctx.agents`
 6. `packages/core/scope` — 按 agent 作用域注册的库原语（非服务，无 ctx 键）
 7. `packages/llm/llm` — 消息与流式词汇表 + 适配器 seam（`ctx.llm`）
-8. `packages/webhook/webhook` — 已认证 delivery 分派与 Workspace Session 创建（`ctx.webhookRuntime`）
+8. `packages/experimental/webhook` — 已认证 delivery 分派与 Workspace Session 创建（`ctx.webhookRuntime`）
 
 > 扩展插件依赖 `agent` 而**绝不直接依赖 `agent-loop`**，循环因此可替换。
 

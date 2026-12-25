@@ -1,6 +1,6 @@
 # 03c · 工具流水线：作用域、根注册表与 PTC mode
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 本文件是工具参考的第 3/3 部分，覆盖作用域与根注册表、PTC mode 自动触达、官方文档链接。
 > 第 1 部分见 `03-tools.md`，第 2 部分见 `03b-tools-advanced.md`。
@@ -12,7 +12,7 @@
 - `ctx.tools.register(tool)` — 全局或调用方 agent 作用域注册（作用域注册遮蔽全局；保留名 `run_code` 冲突失败）。**`register(tool, { when })` 已删除**（见下）。
 - `ctx.tools.include(source)` — 把另一注册表条目纳入调用方作用域（后加入后续可见；自身限制不约束纳入项）。
 - `ctx.tools.restrict({ allow?, deny? })` — 按 agent 作用域过滤继承的全局工具；限制取交集；作用域自身注册不受限制。`deny` 可命名未提供的工具名。
-- `ctx.tools.get(name, scope?)` / `getAll(scope?)` — 从**当前根**按作用域解析；无根抛 `TOOL_REGISTRY_UNAVAILABLE`。PTC 根下只返回 `run_code`。
+- `ctx.tools.get(name, scope?)` / `getAll(scope?)` — 从**当前根**按作用域解析；无根抛 `TOOL_REGISTRY_UNAVAILABLE`。PTC 根下只返回 `run_code`。`getRegistration(name, scope?)`（0.4.0-alpha.1 起）绕过根读注册项，PTC 根下也能读程序绑定。
 - `ctx.tools.setRoot(registry)` — 选择根（由根插件调用，普通工具插件不碰）。根不得 include 或读 `ctx.tools`（`INVALID_TOOL_COMPOSITION`）。
 - `ctx.tools.setHosts(registry)` — 按作用域选择**执行主机注册表**（0.3.0 起，见 `03e-execution-hosts.md`）。
 - `ctx.tools.execute(input)` — 驱动一批模型直调（测试/协议桥用，含单次调用）；input 含 `calls`、必填 `signal`，可选 `agent`/`toolStep`/`log`/`maxParallelToolCalls`。
@@ -69,7 +69,7 @@ await ctx.tools.execute({ calls, toolStep: step, signal })
 
 ## 8. PTC mode（原 Code Mode）
 
-PTC 模式怎么切、程序里怎么调工具、取消语义与运行时细节**全部在 `03d-ptc-runtime.md`**；此处只留一句定位：**执行方式由选中的根注册表决定**（`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**，`ctx.tools.presentAs()` **已移除**，`DSH_TOOLS_MODE` **不再读取**；三种随附 profile 全部继承 native 根）。根插件见 §9。
+PTC 模式细节**全部在 `03d-ptc-runtime.md`**；此处只留定位：**执行方式由选中的根注册表决定**（`dsh-tools` 的 `mode` / `maxParallelSubCalls` 配置字段**已删除**，`ctx.tools.presentAs()` **已移除**，`DSH_TOOLS_MODE` **不再读取**；随附 profile 默认 native 根，`ptc` preset 自带 `tool-registry-ptc`，未指定根的 preset 才继承最近的根）。根插件见 §9。
 
 ## 9. 根注册表插件（0.2.3-alpha.3 起）
 
@@ -80,8 +80,8 @@ PTC 模式怎么切、程序里怎么调工具、取消语义与运行时细节*
 | `@deepseek-ai/dsh-tool-registry-native` | `native-tool-registry` / `tool-registry-native` | 原生根：每 scope 可见的工具都可直调；**0.3.0-rc.3 起**可用 `config.allow` 按名限权 |
 | `@deepseek-ai/dsh-tool-registry-ptc` | `ptc-tool-registry` / `tool-registry-ptc` | PTC 根：只暴露 `run_code` 程序入口，程序内以绑定调用其余工具（需挂 `ctx.ptcRuntime` 提供方） |
 
-- **随附 profile 都挂了根；自定义组合必须自己挂。** `tool-registry-native` / `tool-registry-ptc` 行在启动时必须处于启用状态，**配置无效会直接让启动失败**（无根时调用抛 `TOOL_REGISTRY_UNAVAILABLE`）。
-- 切换执行方式用 patch（配置字段不变）：
+- **随附 profile 都挂了根；自定义组合必须自己挂。** 根行启动时必须启用，**配置无效直接让启动失败**（无根时调用抛 `TOOL_REGISTRY_UNAVAILABLE`）。
+- 切换用 patch：
 
 ```yaml
 - id: tool-registry-native
@@ -91,7 +91,7 @@ PTC 模式怎么切、程序里怎么调工具、取消语义与运行时细节*
   disabled: false
 ```
 
-- `dsh-agent-tool-presentation` 选择器仍可用但**已弃用**。
+- `@deepseek-ai/dsh-agent-tool-presentation` **已移除**（0.4.0-alpha.1）：自定义 profile / preset / 插件直接声明 `tool-registry-native` 或 `tool-registry-ptc`，删 `config.mode`；用基础组合包的宿主复用已有两行（翻转 `disabled`），其他宿主用对应行替换；preset 在 `plugins` 里替换并保留条目 id；`apply` 里的 `ctx.plugin(选择器)` 与 import 一并删除（preset loader 发现不了 PTC 的 `ptcRuntime` 依赖）。
 - **原生根的名称白名单（0.3.0-rc.3 起）**：`config.allow` 限定该根**能声明、能调用**的工具名——省略 = 该 scope 全部可见工具，空数组 = 一个都不给。过滤器同时作用于**直接注册到 Agent 上**的工具（不只根自己的注册表），被排除的名字以 `UNKNOWN_TOOL` 失败；列出的工具仍要它的提供方真的提供给了该 Agent 才可调用。上游内置 `chat` preset 就是这么把工具收到 `web_search` / `web_fetch` 两个的。
 
   ```yaml

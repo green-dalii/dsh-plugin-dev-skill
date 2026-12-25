@@ -1,6 +1,6 @@
 # 13b · 与上游内置 skill `dsh-doc` 的分工
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 >
 > 本文件原为 `13-upgrade-guides.md` 的一节（0.13.0 起独立成篇）：讲清「上游内置 `dsh-doc` 与本技能为什么并存、各管什么、怎么分流」。
 > 上游升级指南的篇名索引与官方链接在 `13-upgrade-guides.md`。
@@ -9,7 +9,7 @@
 
 DSH 自 0.2.2-rc.2 起把四个创作类 skill（含 `cordis-plugin-development`）合并成单个 **`dsh-doc`**，随 `@deepseek-ai/dsh-agent-preset` 发行，位于 `skills/dsh-doc/`。
 
-**它不是创作模式专属**：`skill-filesystem` 的 `customSkillDirs` 指向该目录，而 `standard` / `ptc` / `cordis` 三个 preset 都挂了 `skill-filesystem`。**创作模式**（preset id `cordis`）与标准模式的差别不只是 persona（多一句「You help the user customize DeepSeek Harness itself.」）与 `order`：它还对 `skill-filesystem` 设了 `excludedSkills: [official-plugins, personalized-pages]`、并调整了 `tool-document` 等行的 `disabled` 条件。**只读**运行时探针 **`cordis_inspect`** 由 `@deepseek-ai/dsh-tool-cordis` 提供——`standard` preset 同样挂载它（0.2.3-alpha.1 起由 `cordis_inspect_list` / `cordis_inspect_query` 合并而来）。
+**它不是创作模式专属**：`skill-filesystem` 的 `customSkillDirs` 指向该目录，而 `standard` / `ptc` / `cordis` 三个 preset 都挂了 `skill-filesystem`。**创作模式**（preset id `cordis`）与标准模式的差别不只是 persona（多一句「You help the user customize DeepSeek Harness itself.」）与 `order`：它还对 `tool-skill` 设了 `excludedSkills: [official-plugins, personalized-pages]`。**只读**运行时探针 **`cordis_inspect`** 由 `@deepseek-ai/dsh-tool-cordis` 提供——`standard` preset 同样挂载它（0.2.3-alpha.1 起由 `cordis_inspect_list` / `cordis_inspect_query` 合并而来）。
 
 ## 2. 为什么两者并存
 
@@ -33,7 +33,7 @@ DSH 自 0.2.2-rc.2 起把四个创作类 skill（含 `cordis-plugin-development`
 | 写 Web Client / UI 插件（slots、theme token、chat row、图标与详情页） | `dsh-doc`（本技能**明确不做 UI**） |
 | 连 MCP server、写 agent preset | `dsh-doc` |
 | 离线查 API 手册、要能直接照抄的 TS 模板 | **本技能** |
-| 想知道「从哪个版本起改了什么」的累积清单 | **本技能**（`12b` ~ `12f`） |
+| 想知道「从哪个版本起改了什么」的累积清单 | **本技能**（`12b` ~ `12h`） |
 | 在 Claude Code / Codex / Cursor 等**非 DSH 宿主**里改 DSH 插件 | **本技能**（`dsh-doc` 依赖装机路径与探针，换宿主不可用） |
 | 需要一份 seam 全景图 / capability 分层设计模式 | **本技能**（`08*`） |
 

@@ -4,6 +4,47 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-25
+
+SDK 基线由 `dsh-v0.3.0-rc.4` 升到 **`dsh-v0.4.0-alpha.1`**（经 rc.5）。alpha.1 含 851 个提交、5,497 个文件；cordis `4.2.1 → 4.2.2-alpha.3`、pi-ai `1.9.0 → 1.11.0`（跨 1.10.0）、Loader/Include `1.2.1 → 1.2.2-alpha.3`。上游在 alpha.1 标签补齐了此前未见的指南目录（`v0.3.0-rc.2/` +7 → 11、`v0.3.0-rc.3/` +5、`v0.3.0-rc.4/` +13、`v0.4.0-alpha.1/` 11；`rc.5` 无目录），**逐条按 tag 源码核实这些变化全部在 alpha.1 落地**。
+
+### 新增
+
+- **`References/12g-migration-errors.md`**（0.4.0-alpha.1 · 上）：Agent 工厂与事件、子代理、工具注册表与执行主机、数据层与作业。**`12h-migration-errors.md`**（下）：Cordis、配置/模型/压缩、工作区与日程、UI 边界。References 35 → **37** 篇。
+- `SKILL.md` §3 版本表新增 rc.5 与 0.4.0-alpha.1 两行；§4 路由补 `12g`/`12h`；铁律 11 补 `AgentFactory.start` 与 `createFromData` 的 `mode` 变化。
+
+### 变更
+
+- 全库基线声明、`metadata.sdk-baseline`、README 双语徽章与基线句、`AGENTS.md` 的 cordis 事实改为 `0.4.0-alpha.1` / cordis `4.2.2-alpha.3`；文档数 35 → 37。
+- **`12f`**：标题与正文扩为 rc.4 / rc.5 两个补丁轮，补 `pwsh` 的「模型必填、执行可省」一行；注明 alpha.1 标签回填的 rc.3/rc.4 目录指南写的是 alpha.1 才落地的变化。
+- **`13-upgrade-guides.md` §1 重写**：改为「以标签实际树 + 源码为准」；补上 rc.2(+7)、rc.3(5)、rc.4(13)、0.4.0-alpha.1(11) 的全部篇名与落地说明；`alpha.4` 22 → 21（删 `exec-host-ssh-node-runtime`）；现存 27 目录 / 318 篇。
+- **`07b`**：新增 §10.3（agent-tool-presentation 移除、ralph-bundle 退役、exec-host-policy、存储 v3）；SSH 的 Node 解析改为「先用目标机 PATH 上兼容 Node，缺失才装受管版」。
+- **`14`**：新增 0.4.0-alpha.1 边界摘要（workspace environments、worktree 拆出、CUA normalized/系统输入默认、newFilePreview/session.page）；并压缩 0.2.x 的旧边界条目。
+- **`00b`**：更新 `dsh-tool-exec-host`、`agent-tool-presentation`、pi-ai、`cordis_inspect` 等行；新增 16 条 alpha.1 改名/删除条目；删去 16 条旧的非改名条目（其内容在 `12b`–`12f`）。
+- **`00-INDEX`** / **`12-mistakes`** / **`12b`** / **`13b`**：补 12g/12h 指针，版本带范围到 `12h`。
+
+### 修正（对照 alpha.1 源码逐条核实）
+
+- **`02b`**：`createFromData` 无 `mode`（`mode:'restore'` 会先关 data 再抛 `AGENT_INVALID_OPTIONS`，始终 `startup`）；`create()` 只造空 Session、传 `seed`/`parentSource`/`inheritedEventCount`/`meta.isSeeded` 抛 `AGENT_INVALID_OPTIONS`、可省 `sessionId`；补 `AgentFactory.start`；`agent/request-error` → `agent/request-finish`；`agent/created.source` 补齐四值（旧错）。
+- **`06b`**：`ctx.on`/`once` 第三参只收 `EventOptions`；`agent/request-finish` 取代 `agent/request-error`；`agent/assistant-stream` 单 payload；`tools/change` 还随 `setHosts`；新增 `agent/paused`/`agent/resumed`、`auxiliary-model/changed`、`environment/change`。
+- **`03c`**：`dsh-agent-tool-presentation` **已移除**（不是 deprecated）→ 直挂 native/ptc 根；`ptc` preset 自带 `tool-registry-ptc`；补 `ctx.tools.getRegistration()`。
+- **`03d`**：删 `workflow-ptc`；补 `tools:sdk` 逐工具分节、`run_code` 沙箱提权继承与内层 schema 省略。
+- **`03e`**：`dsh-tool-exec-host` → **`dsh-exec-host-policy`**、`ctx.toolExecHosts` → `ctx.execHostPolicy`；`hosts()`/`selectionOf()`/`set()`/`allowHostSwitch` 删除，改 `allowedHosts`/`setAllowedHosts`/`currentHost`/`setCurrentHost`/`canSwitchHosts`；默认仅本机、`HOST_NOT_ALLOWED`；SSH `connectTimeoutMs` 默认 10000、Node 解析先 PATH；`capabilities` 的 `progress` 上报。
+- **`03b`**：jobs 的 `JobSpec.attached`、`JobRegistry.detach`、`JobEvent` `'detached'`。
+- **`03-tools`**：受约束 PTC 运行时 `exec.schema` 省略 `sandbox_permissions`/`justification`。
+- **`04`**：Loader/Include 1.2.2-alpha.3、`isolate`/`intercept` 键规范化；删去不存在的 `Volatile.check()`（旧错）。
+- **`05`**：`finish` 的 `requestId`/`traceId`、`max-tokens.maxTokens`、`LlmRuntime.stream()` 自动收窄输出上限。
+- **`05b`**：`LlmError`/`LlmFailure` 的 `traceId`；pi-ai 段重写为 1.11.0 / 1.10.0 / 1.9.0 / 1.8.0 分版本（1.10.0 删 39 个、1.11.0 删 57 个等）。
+- **`08b`**：`ctx.agents`/`ctx.tools`/`ctx.jobs`/`ctx.subagents`/`ctx.sessionPersistence` 行补 alpha.1 事实；新增 `ctx.auxiliaryModel` 行；`ctx.toolExecHosts` → `ctx.execHostPolicy`；删两条已在 `12c` 概括的旧迁移行。
+- **`08c`**：删 `ctx.workflowEngine` 行与 workflow 提供方；`ctx.toolExecHosts` 行换为 `ctx.execHostPolicy`；新增 `ctx.worktreeUi` 行；表规模改 141 行 / 140 键 / 本目录 75 键；修正 `ctx.translator` 描述（旧错）；旧迁移表改成指向 `12c`。
+- **`08d`**：fork 只截已存储事件（`INVALID_BOUNDARY`）、新增 `signal`、取消时关闭迟到写句柄；补 `SESSION_STATE_VERSION_CONFLICT`；修正 `stopped` 告警原文（旧错）。
+- **`09` / `09b` / `06-services`**：cordis 4.2.2-alpha.3 两项公开变化（EventOptions、关联服务键 `:`）、`Service.tracker.associate`、Loader 1.2.2-alpha.3、`credentials` 为必需条目；`loader/patch-context` 实为 `Awaitable<void>`（旧错）。
+- **`02-plugin-basics`**：`fiber.update` 返回 `Awaitable<void>`（旧错）；**`10`**：删去不存在的 `INACTIVE_ACCESS`/`UNDECLARED_ACCESS`（旧错）；**`11`**：两处 `request-finish`、workflow 行改「已删，用 subagent」、结构化输出协议句、`agent/assistant-stream` 监听签名（旧错）；**`01`**：webhook 包路径与组合包清单（旧错）。
+- **`07`**：删重复的 `sessionData` 排序行。
+- **`13b`**：`excludedSkills` 在 `tool-skill` 而非 `skill-filesystem`；删 cordis preset 不存在的 `tool-document` 句；`cordis_inspect` 合并版本经源码复核为 **0.2.3-alpha.1**（`SKILL.md` 同步改正）。
+- **`12b`** 的「12c ~ 12h」指针、**`README` 双语**的 12g/12h 链接与文件树。
+
+
 ## [0.14.1] - 2026-12-20
 
 第二轮审计（对照 rc.4 源码逐条核对）后的勘误。无新上游版本，无基线变化。

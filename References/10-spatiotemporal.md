@@ -1,6 +1,6 @@
 # 10 · 论文解读：《A Programming Paradigm for Spatiotemporal Composability》
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 扩展阅读。**Agent 写 DSH 插件不需要读这篇**——`01-dsh-architecture.md` 的"心智模型"已经覆盖所需的全部直觉。本文件给对 Cordis 框架理论来源感兴趣的人类读者。
 
@@ -45,7 +45,7 @@
 | isolate / intercept | `ctx.isolate(key, realm)` / `ctx.intercept(key, metadata)` |
 | 组件实例（fiber） | `fiber`：`fiber.inject`（依赖）、`fiber.apply`（effect 函数）、`fiber.state`（生命周期）、`fiber.dispose`（恢复累加器） |
 | 反应式通知 | 服务安装/移除时通知所有声明该 key 的 fiber，`refresh` 重算 target → 重载/卸载 |
-| 上下文访问 | Proxy：`ctx[key]` 沿 fiber 链向上解析到 committed 视图；声明了但未提交 → `INACTIVE_ACCESS`；根也没有 → `UNDECLARED_ACCESS`（能力式访问控制） |
+| 上下文访问 | Proxy：`ctx[key]` 沿 fiber 链向上解析到 committed 视图；未声明 `inject` 时抛普通 `Error`（`cannot get property "<name>" without inject`）；已声明但服务未激活时 `cannot get required service "<name>" in inactive context`（能力式访问控制） |
 
 关键机制：
 

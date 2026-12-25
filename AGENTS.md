@@ -20,7 +20,7 @@ plus the operating manual in `References/`. Verify with `bash scripts/verify.sh`
    not the `main` branch URL, to avoid raw.githubusercontent.com CDN cache lag right after a release.
 2. **State the SDK baseline**: every API statement in `SKILL.md` and `References/` is verified
    against the version pair `metadata.sdk-baseline` (in `SKILL.md` frontmatter) and `cordis`
-   at the version shipped by that baseline (currently `4.2.1`; the `4.1.0`/`4.2.0-alpha.1`/`4.2.0-alpha.3`/`4.2.0` API facts remain valid — cordis `4.2.0-alpha.3 → 4.2.0` and `4.2.0 → 4.2.1` only bumped the version number, and `0.3.0-rc.4` shipped the same `4.2.1` with a byte-identical `vendor/`). If you write a code template, target that pair.
+   at the version shipped by that baseline (currently `4.2.2-alpha.3`; the `4.1.0`/`4.2.0-alpha.1`/`4.2.0-alpha.3`/`4.2.0`/`4.2.1` API facts remain valid — cordis `4.2.0-alpha.3 → 4.2.0` and `4.2.0 → 4.2.1` only bumped the version number, `0.3.0-rc.4` shipped the same `4.2.1` with a byte-identical `vendor/`, and `4.2.2-alpha.3` (DSH `0.4.0-alpha.1`) adds only two public changes: `ctx.on`/`ctx.once` accept `EventOptions` objects only, and associated-service key names use `:` with silent `.` normalization). If you write a code template, target that pair.
 3. **Run `bash scripts/verify.sh`** before claiming a change is complete. It checks:
    - `SKILL.md` YAML frontmatter is legal (kebab-case `name`, `description`, full `metadata`),
    - the version triple `VERSION` / `SKILL.md` `metadata.version` / `CHANGELOG.md` heading
@@ -89,12 +89,12 @@ Recorded here so they survive across releases; CHANGELOG.md only logs *what* cha
   and it keeps only the head and tail of any over-budget **tool result**. A skill reaches the
   model as a tool result, so at 56,012 characters the old `SKILL.md` (6.8x the threshold) lost
   roughly 91% of its middle on every context compaction — a correctness bug, not a style issue.
-  Upstream reached the same conclusion independently: their `dsh-doc/SKILL.md` is 4.6 KB and
+  Upstream reached the same conclusion independently: their `dsh-doc/SKILL.md` is 4.9 KB and
   routes to `references/`, and their architecture note (`2026-09-21-creator-skills-progressive-
   disclosure`, archived) cites this exact 8192-character threshold as the reason to move
   recipes out of the leading file. Consequences: `SKILL.md` now carries only routing rules,
   the eleven invariants, a version-evolution summary, a task→file index and a pre-delivery
-  checklist; `References/` grew from 12 to 35 numbered docs, split rather than rewritten
+  checklist; `References/` grew from 12 to 37 numbered docs, split rather than rewritten
   (`03`/`03b`/`03c`, `05`/`05b`, `06`/`06b`, `07`/`07b`, `08`/`08b`/`08c`, `09`/`09b`, plus
   new `12`/`12b`/`13`/`14`/`15`). `scripts/verify.sh` gates the budget so it cannot regress.
   **Do not "improve" a doc by letting it grow past 8,192 characters — split it.**

@@ -1,6 +1,6 @@
 # 02b · Agent 生命周期：`ctx.agents` 创建、恢复与销毁
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 本篇覆盖 0.3.0 起「Agent 创建统一走 `ctx.agents`」的全部契约。插件形态见 `02-plugin-basics.md`；会话与状态层见 `08d-session-state-and-scopes.md`；迁移对照见 `12c-migration-errors.md`。
 
@@ -35,10 +35,11 @@ const handle = await ctx.agents.create({
 ```
 
 - `ctx.agents.resume({ resumeSessionId, agentOptions, setup })` —— 恢复持久化会话并在其上重建 Agent。
-- `ctx.agents.createFromData(data, { mode })` —— 在调用方从 `ctx.sessionData` 拿到、且尚未被任何 Session 构造过的**可写 data** 上建 Agent；**注册表从调用那一刻起接管该 data**，失败与拆卸时由它关闭。`mode: 'create'`（新 data，追加构造标记、发布前落盘、对外宣告 `startup`）/ `mode: 'restore'`（已打开的存量 data，追加恢复标记、初始化前落盘、宣告 `resume`）。
+- `ctx.agents.createFromData(data, { agentOptions, setup, signal })` —— 在调用方从 `ctx.sessionData` 拿到、且尚未被任何 Session 构造过的**可写 data** 上建 Agent；**注册表从调用那一刻起接管该 data**，失败与拆卸时由它关闭；始终宣告 `startup`。**0.4.0-alpha.1 起 `mode` 已从类型删除**：运行时仅兼容 `mode: 'create'`，传 `mode: 'restore'` 会先关闭 data 再抛 `AGENT_INVALID_OPTIONS`；恢复已存储 Session 只能用 `resume()`。
 - `ctx.agents.get(id)` 返回**裸 `Agent`**；`ctx.agents.list()` 列活体 Agent。**`AgentHandle` 只发给创建者**——它是唯一能拆掉这个 Agent 的能力凭证（`handle.agent` 是裸 `Agent`，`handle.dispose()` 是拆除）。
 - `handle.dispose()`：停循环、注销、移除会话、解开作用域。
-- `seed` 携带完整构造历史；fork 时另传 `parentSource: { sessionId, endSeq }`（前 `endSeq` 条 seed 事件复现的父会话存储事件）。
+- `seed` / `parentSource` / `inheritedEventCount` / `meta.isSeeded` 已不由 `ctx.agents.create()` 接收：`create()` 只造空 Session（传了会在调用工厂前抛 `AGENT_INVALID_OPTIONS`），`sessionId` 也可省略（注册表生成 UUID）。导入或 fork 历史：先 `ctx.sessionData.create(sessionId, meta, { seed, signal })`，或 `parent.session.readonlyView().fork(childId, { at, meta, signal })`，再把可写 data 交给 `createFromData()`。
+- **`AgentFactory.start(ownerCtx, request: AgentStartRequest)`（0.4.0-alpha.1 起）**：驱动包实现 `start`，按 `request.kind` 处理 `'create'`（`sessionId` + 可选 `meta`）、`'data'`（接管 `request.data`）、`'resume'`（`sessionId`）；工厂不再有 `createAgent` / `createFromData` / `resume` 三个方法。
 
 ### 驱动 Agent
 
@@ -60,11 +61,13 @@ handle.agent.whenIdle()                                            // 整个 Age
 
 ## 3. 事件
 
-`agent/*` 事件词表在 `dsh-agent`，不依赖驱动包：`agent/created`、`agent/disposed`、`agent/status`、`agent/pre-step`（可拒绝一步或替换入站消息）、`agent/request-error`（可重试失败请求）、`agent/turn-stopping`、`agent/error`（`{ agent, turn, step, error }`）、`agent/assistant-stream`（进程内一次 Assistant 尝试的 start/chunk/end 帧）、`agent/inbox/{inserted,claimed,discarded}`。
+`agent/*` 事件词表在 `dsh-agent`，不依赖驱动包：`agent/created`、`agent/disposed`、`agent/status`、`agent/paused`、`agent/resumed`、`agent/pre-step`（可拒绝一步或替换入站消息）、`agent/request-finish`（每次模型请求尝试结束后决定是否重试）、`agent/turn-stopping`、`agent/error`（`{ agent, turn, step, error }`）、`agent/assistant-stream`（进程内一次 Assistant 尝试的 start/chunk/end 帧）、`agent/inbox/{inserted,claimed,discarded}`。
+
+**`agent/request-error` 已删除（0.4.0-alpha.1）**：改听 `agent/request-finish`——每次尝试结束都派发，先检查 `reason.kind`（`error`/`aborted` 时带 `reason.failure`）；payload 的 `provider` 改名 `config`，动作 `RequestFinishAction = { kind: 'retry'; beforeResend?: () => Promise<void> } | undefined`。
 
 > ⚠️ **`agent/request` 已弃用**：保留给存量监听者，**不要新增监听**。provider / model / effort 在步骤准备期即固定；监听者必须原样保留三者（包括「没有 effort」这种情形）。其余按请求覆写的控制项**没有替代 API**。
 
-`agent/created` 的来源是 `startup`（新建）或 `resume`（恢复）。创建期监听者**不得** `await agent.whenIdle()` 或等待自己的 owner 拆卸——那些操作要等创建结束。
+`agent/created` 的 `source` 取 `startup` / `resume` / `clear` / `compact` 四值。创建期监听者**不得** `await agent.whenIdle()` 或等待自己的 owner 拆卸——那些操作要等创建结束。
 
 ## 4. 固定身份 Agent 的写法
 

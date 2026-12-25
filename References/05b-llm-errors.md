@@ -1,12 +1,12 @@
 # 05b · LLM 适配器：错误处理与实现结构
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 本文件是 LLM 适配器开发指南的第 2/2 部分：涵盖错误处理（`LlmError` / 失败码 / 重试策略 / 流式超时）、实现结构建议与官方文档链接；第 1 部分见 `05-llm-adapter.md`（概述、最小实现、StreamChunk 协议、GenerateOptions、注册与使用）。
 
 ## 6. 错误处理
 
-- 传输与协议故障：`throw new LlmError(msg, '<CODE>', { status?, providerRetryAfterMs?, requestId?, offloadImages? })`；`LlmError.failure` 携带可序列化的 `LlmFailure`（`message`/`code`/`status`/`providerRetryAfterMs`/`requestId`/`offloadImages`）。**不要依赖普通 `Error` 自动转换**。
+- 传输与协议故障：`throw new LlmError(msg, '<CODE>', { status?, providerRetryAfterMs?, requestId?, traceId?, offloadImages? })`；`LlmError.failure` 携带可序列化的 `LlmFailure`（`message`/`code`/`status`/`providerRetryAfterMs`/`requestId`/`traceId`/`offloadImages`）。`traceId` 为 **0.4.0-alpha.1 新增**。**不要依赖普通 `Error` 自动转换**。
 - **错误码是受约束的联合类型（0.2.2-alpha.2 起，此前是自由字符串）**：`LlmError` 构造函数的 `code` 参数类型为 **`BuiltinLlmFailureCode`** = `keyof typeof LLM_FAILURE_CODES | \`HTTP_${number}\``。`LLM_FAILURE_CODES` 收录 **54 个**内置码，按用途大致分组：
   - 凭据/账户：`INVALID_CREDENTIAL`、`MISSING_CREDENTIAL`、`NO_CREDENTIAL_STORE`、`ACCOUNT_QUOTA`、`ACCOUNT_SIGN_IN_REQUIRED`、`ACCOUNT_TOKEN_INVALID`、`AUTH`
   - 额度/限流（可重试候选）：`QUOTA`、`RATE_LIMIT`
@@ -34,20 +34,13 @@
 
 ## 8. pi-ai 适配器的版本与模型目录变动（0.2.1-rc.2 起）
 
-**pi-ai 适配器已升到 pi-ai 1.9.0（0.3.0 起；1.8.0 自 0.2.3-alpha.3 起，原 1.3.0）**：
+**pi-ai 适配器现为 1.11.0（0.4.0-alpha.1 起；1.10.0 也在 alpha.1 落地，rc.5 仍是 1.9.0）**：
 
-- **1.9.0 的目录变动**：删 **22** 个 chat 模型 ID、增 **55** 个；8 个 `openrouter` 模型 `contextWindow`/`maxTokens` 下调；13 个 `huggingface` 模型的推理级别变化；`mistral/zai-glm-5-4` 接受图片输入。
-- 被删的 22 个 ID：`qwen-token-plan` 与 `qwen-token-plan-cn` 各删 `glm-5` / `kimi-k2.5` / `MiniMax-M2.5`；`openrouter` 删 12 个（`openai/gpt-4`、`openai/gpt-3.5-turbo-0613`、`mistralai/mistral-large` 等）；`opencode-go` 删 `hy3` / `hy4-preview`；`opencode` 删 `claude-sonnet-4-5`；`together` 删 `reflection/Beam-1.0-501B-A23B`。**无自动替代**，被删 ID 的 `modelOverrides` 报缺失目录诊断、新覆盖被拒。
-- 目录还列出 `google-ai-ultra`，但它需要应用自行注册的 Google 客户端——**DSH 不提供该 provider**。
-- 0.3.0 起 pi-ai 适配器会**按尺寸与字节上限缩图**并正确估算图片 token；自定义图片配置需按上游指南适配。
-
-- 目录删 **310** 个 chat 模型 ID、增 362 个，39 个模型 `contextWindow`/`maxTokens` 下调；Qwen Token Plan 两端点迁移（`token-plan.maas.qwencloudapi.com` / `.maas.qianwenaiapi.com`，四把独立 key 变量优先于共享 `QWEN_TOKEN_PLAN_*_API_KEY`）。
-- 请求默认：非 `api.openai.com` 的 `openai-completions` 推理模型改用 `system` 角色（网关需 `developer` 时设 `compat.supportsDeveloperRole: true`）；无工具的历史请求省略 `tools` 字段（代理拒绝时设 `compat.requiresToolsWithToolHistory: true`）；`api.anthropic.com` 于有 Session id 时走 message threads beta（`message-threads-2026-08-12`，`compat.supportsMessageThreads` 可关）；HTTP 413 改报 `CONTEXT_WINDOW_EXCEEDED`（原 `INVALID_REQUEST`）；无效工具参数改报 `INVALID_TOOL_ARGUMENTS`（见 §6）。
-
-- `kimi-coding` 改用 `openai-completions` 协议（`https://api.kimi.com/coding/v1`）；`opencode` / `opencode-go` 端点由 `/zen` 改为 `/inference`。
-- 多个 provider 的模型 ID 被移除（`opencode-go` 的 `deepseek-v4-flash`、`openrouter` 的 `anthropic/claude-sonnet-4`、`google-vertex` 的 `gemini-flash-latest` 等），**无自动替代**。自建 provider 或 preset 引用这些 ID 时必须逐个替换。
-- 过期的 `providers.<provider>.modelOverrides.<id>` 会报**缺失目录诊断**，且新覆盖被拒绝。
-- 部分模型的 `contextWindow` / `maxTokens` 下调。
+- **1.11.0**：删 **57** 个 chat 模型 ID；**26** 个 `maxTokens`、**8** 个 `contextWindow` 下调；`google/gemini-flash-latest` 取消 `minimal`，`radius/mistral-large-4` 取消 `off`；`google`（及 `google-vertex`）的 `gemini-pro-latest` 与 `gemini-robotics-er-2-preview` 改用思考等级、`thinkingBudgets` 不再生效。已保存的 `modelOverrides` 引用被删 ID 会报目录条目缺失并拒绝新覆盖；`compat.thinkingConfig`（`level`/`budget`）与 `compat.requiresToolCallId` 是新键。
+- **1.10.0**：删 **39** 个 chat 模型 ID；6 个 `openrouter` 模型 `maxTokens` 下调；`baseten` 两个 DeepSeek V4.1 Flash 取消 `xhigh`，`opencode-go/step-5` 取消 `off`/`minimal`。
+- **1.9.0**（0.3.0 起）：删 **22** 个 chat 模型 ID（`qwen-token-plan`/`-cn` 各删 `glm-5`/`kimi-k2.5`/`MiniMax-M2.5`，`openrouter` 删 12 个等）、增 55 个；8 个 `openrouter` 容量下调、13 个 `huggingface` 推理级别变化；`mistral/zai-glm-5-4` 接受图片输入。目录列 `google-ai-ultra`，但 **DSH 不提供该 provider**。
+- **1.8.0**（0.2.3-alpha.3 起）：删 **310** 个 ID、增 362 个，39 个模型容量下调；Qwen Token Plan 两端点迁移；请求默认变化（`compat.supportsDeveloperRole` / `requiresToolsWithToolHistory` / `supportsMessageThreads`、HTTP 413 → `CONTEXT_WINDOW_EXCEEDED`、无效工具参数 → `INVALID_TOOL_ARGUMENTS`）；`kimi-coding` 改走 `openai-completions`，`opencode`/`opencode-go` 端点由 `/zen` 改为 `/inference`。
+- 0.3.0 起 pi-ai 适配器会**按尺寸与字节上限缩图**并正确估算图片 token；自定义图片配置需按上游指南适配。被删 ID **无自动替代**，过期 `modelOverrides` 报缺失目录诊断、新覆盖被拒。
 
 ---
 

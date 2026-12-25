@@ -2,7 +2,7 @@
 
 > 本目录是 DSH 插件开发的**操作手册正文**，由官方文档站（https://deepseek-harness.github.io/deepseek-harness/ ）与仓库源码
 > 提炼而成——**不是官方文档的照搬**，而是面向「开发插件」这一目标的高信号浓缩。仓库根的 `SKILL.md` 是**索引与铁律**（≤ 8192 字符）。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 **为何每篇 ≤ 8192 字符**：DSH pruner（`thresholdChars: 8192`）超阈只留首尾；技能经 tool result 送达，超限即长会话丢中段。`verify.sh` 强制守线。
 
@@ -40,8 +40,10 @@
 | `12c-migration-errors.md` | 版本迁移错误（rc.4 ~ 0.2.3-alpha.4） | docs/upgrade-guide/* |
 | `12d-migration-errors.md` | 版本迁移错误（0.3.0-alpha.1 ~ rc.2） | docs/upgrade-guide/* |
 | `12e-migration-errors.md` | 版本迁移错误（0.3.0-rc.3 补丁轮） | docs/upgrade-guide/* |
-| `12f-migration-errors.md` | 版本迁移错误（0.3.0-rc.4 补丁轮） | 源码 diff（上游本轮无升级指南） |
-| `13-upgrade-guides.md` | 指南索引、官方链接、master 陷阱 | upgrade-guide/README |
+| `12f-migration-errors.md` | 版本迁移错误（0.3.0-rc.4 / rc.5 补丁轮） | 源码 diff（发布当时无指南，后补详情见 `13`） |
+| `12g-migration-errors.md` | 版本迁移错误（0.4.0-alpha.1 · 上：Agent / 工具 / 数据层） | docs/upgrade-guide/*（v0.3.0-rc.2~rc.4 与 v0.4.0-alpha.1 补录） |
+| `12h-migration-errors.md` | 版本迁移错误（0.4.0-alpha.1 · 下：Cordis / 配置模型 / 工作区 / UI） | 同上 |
+| `13-upgrade-guides.md` | 指南索引、官方链接、master 陷阱 | upgrade-guide/* |
 | `13b-dsh-doc-division.md` | 本技能与上游内置 skill `dsh-doc` 的分工 | `dsh-doc` 源码 |
 | `14-workflow-and-scope.md` | 四阶段流程 + 覆盖边界 | upgrade-guide（宿主侧） |
 | `15-self-update.md` | 本技能自我更新（完整版） | 本仓库 |
@@ -57,7 +59,8 @@
 | 你要做的事 | 先读 |
 |---|---|
 | 第一次写 DSH 插件 | `02-plugin-basics.md` → `03-tools.md` → `07-publish.md` → `12-mistakes.md` |
-| 把旧插件升到 0.3.0 | `12d-migration-errors.md` → `12e-migration-errors.md`（rc.3 补丁轮）→ `12f-migration-errors.md`（rc.4 补丁轮）→ 对应 `02b`/`03c`/`03e`/`08d` → `13-upgrade-guides.md` |
+| 把旧插件升到 0.3.0 | `12d-migration-errors.md` → `12e`（rc.3）→ `12f`（rc.4 / rc.5）→ 对应 `02b`/`03c`/`03e`/`08d` → `13-upgrade-guides.md` |
+| 把旧插件升到 0.4.0-alpha.1 | `12g-migration-errors.md`（Agent / 子代理 / 工具 / 数据层）→ `12h-migration-errors.md`（Cordis / 配置模型 / 工作区 / UI）→ `02b`/`03e`/`09b`/`14` |
 | 只想知道「某个 `ctx.*` 是什么角色」 | `08b-seams-core.md` / `08c-seams-platform.md` / `09b-cordis-ctx-api.md` |
 | 查「这个旧名字现在叫什么」 | `00b-rename-glossary.md` |
 | 判断该用本技能还是上游内置 `dsh-doc` | `13b-dsh-doc-division.md` |

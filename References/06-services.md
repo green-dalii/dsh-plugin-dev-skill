@@ -1,6 +1,6 @@
 # 06 · 服务与依赖
 
-> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.1** + `@deepseek-ai/*` **0.3.0-rc.4**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
+> 精简提炼自 develop/framework/service、develop/framework/events、reference/cordis-primer、reference/defensive-patterns。API 与分发模式以本地 SDK 类型（cordis **4.2.2-alpha.3** + `@deepseek-ai/*` **0.4.0-alpha.1**）为准。**0.3.0 起创建 Agent 的服务是 `ctx.agents`（`@deepseek-ai/dsh-agent`），驱动包 `dsh-agent-loop` 只注册工厂**——见 `02b-agent-lifecycle.md`。逐版本变化见 `References/00-INDEX.md`。
 
 本文覆盖服务与依赖模型（§1-§5）、实践规则（§8）与 0.3.0-rc.3 的两处服务面变化（§9）。事件系统与 Harness 常用事件速览见 06b-events.md。
 
@@ -32,6 +32,8 @@ export function apply(ctx: Context) {
   metrics?.record('plugin_loaded', 1)    // undefined 时插件仍运行
 }
 ```
+
+**关联服务键名（cordis 4.2.2-alpha.3 起）**：`inject`、`ctx.get/set/provide/isolate/intercept` 里写 `remote:goals`、`connection:authentication`、`uiSession:sessionStatus` 这类带 `:` 的键（旧 `.` 仍被静默规范化兼容）；**属性访问保持点号**（`ctx.remote.goals`）。`Service.tracker.associate` 自定义关联子服务的键是 `<associate>:<prop>`。细节见 `09b`。
 
 ## 3. 提供服务（提供方）
 

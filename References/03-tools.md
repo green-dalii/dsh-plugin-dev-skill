@@ -1,7 +1,7 @@
 # 03 · 工具开发完整参考（defineTool）
 
 > 精简提炼自 develop/basic/tool、reference/cookbook/adding-a-tool、reference/subsystems/tools、reference/tool-execution-pipeline。
-> API 以本地 SDK `@deepseek-ai/dsh-tools` **0.3.0-rc.4**（cordis **4.2.1**）为准。**0.2.1-rc.2** 一次大重构后，**0.2.3-alpha.3** 又把工具声明改为根注册表/每-Agent 注册表，**0.3.0** 再把执行环境改名为执行主机（`host`）——见 `03c-tools-pipeline.md` §7/§8/§9。逐版本变化见 `References/00-INDEX.md`。
+> API 以本地 SDK `@deepseek-ai/dsh-tools` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）为准。**0.2.1-rc.2** 一次大重构后，**0.2.3-alpha.3** 又把工具声明改为根注册表/每-Agent 注册表，**0.3.0** 再把执行环境改名为执行主机（`host`）——见 `03c-tools-pipeline.md` §7/§8/§9。逐版本变化见 `References/00-INDEX.md`。
 > 生产级参考实现：`packages/shell/tool-bash`（前台 + 后台 + 沙箱）、`packages/fs/tool-fs`（diff 卡片）、`packages/web/tool-web`（web 卡片）。
 
 ## 1. 最小形态
@@ -40,7 +40,7 @@ export function apply(ctx: Context) {
 
 - **参数已为你校验**：`defineTool` 在 execute 前按 `ParameterSchemaSpec` 校验模型生成的 arguments（类型、必填键、字面量、oneOf 分支、嵌套值）。显式 object 节点必须声明 `additionalProperties: true | false`。schema DSL 表达不了的约束（非空字符串、正数、跨字段）仍要自己检查并抛错。
 - **注册借用你的只读定义**：注册后不要修改 schema 或替换回调。热替换 = dispose 旧 effect + 注册替代品。
-- **执行身份受保护**：注册表把 arguments 物化为无损 JSON、冻结，分配不透明 `exec.token`；`exec.signal` 是调用方持有、必填的取消信号。`args` 视为只读。额外两个运行时扩展：`exec.deferContext(msg)` 把上下文挂到**本次执行自己的结果**上（直到本工具的 `tool/result` 之后才追加，按调用序，组合工具用它转运嵌套分派上下文）；`exec.concludeTurn()` 把本次成功结果标记为当前轮次的终点。另新增 `exec.schema?: ToolSchema`（**0.2.0 新增**）：PTC 内层调用的**绑定期**工具 schema，由其生产者冻结、**永不写入日志**（`signal`/`token`/`deferContext`/`concludeTurn`/`agent` 不变）。
+- **执行身份受保护**：注册表把 arguments 物化为无损 JSON、冻结，分配不透明 `exec.token`；`exec.signal` 是调用方持有、必填的取消信号。`args` 视为只读。额外两个运行时扩展：`exec.deferContext(msg)` 把上下文挂到**本次执行自己的结果**上（直到本工具的 `tool/result` 之后才追加，按调用序，组合工具用它转运嵌套分派上下文）；`exec.concludeTurn()` 把本次成功结果标记为当前轮次的终点。另新增 `exec.schema?: ToolSchema`（**0.2.0 新增**）：PTC 内层调用的**绑定期**工具 schema，由其生产者冻结、**永不写入日志**（`signal`/`token`/`deferContext`/`concludeTurn`/`agent` 不变）。受约束的 PTC 运行时下 `exec.schema` 会省去规范的 `sandbox_permissions`/`justification`，但 `definition.parameters` 仍含、仍校验它们。
 - **声明并返回规范 JSON 值**：`output.schema` 用 `ValueSchemaSpec`（对象/数组/标量/null 根均可）。execute 只返回推导出的值；注册表快照、校验、冻结后交给 `output.render(args, value)`。**不要返回内容块，不要逼调用方从自然语言解析 id/字段。**
 - **抛异常或无效值 = `isError`**。基础设施故障抛异常；成功但结果不理想（如非零退出码）→ 返回规范值，由 render 解释。
 - **遵守 `exec.signal`**：信号触发时取消进行中的工作。

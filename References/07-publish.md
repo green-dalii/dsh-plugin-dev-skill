@@ -1,6 +1,6 @@
 # 07 · 打包与安装插件
 
-> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.3.0-rc.4 修订。
+> 精简提炼自 develop/basic/publish 与 `apps/cli/reference`（CLI 行为参考）。SDK 基线 `@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）；§2 的版本契约、bundle 清单迁包与根挂载要求已按 0.2.1-rc.2 ~ 0.4.0-alpha.1 修订。
 
 ## 1. 两个概念：组合包（bundle）与 profile
 
@@ -52,7 +52,6 @@ manifest 另有两个可选的新键：`dsh.manifestVersion: 1`（manifest 格�
 **依赖 / 激活顺序要求**：
 
 - `@deepseek-ai/dsh-user-approval` **必须排在 `@deepseek-ai/dsh-session-projection` 之后**——`ApprovalService` 依赖 `sessionProjections`，缺失或未就绪时激活会**失败**（**不再退化为回读事件日志**）。
-- **`sessionData` 提供方必须排在 `dsh-session-projection` 之前**（0.3.0 起）。
 - 工具根行（`tool-registry-native` / `tool-registry-ptc`）**必须启用**，否则启动失败。
 - **`sessionData` 提供方必须排在 `dsh-session-projection` 之前**（0.3.0 起；`ctx.sessionData` 是 Session 的必需依赖）。
 - **`@deepseek-ai/dsh-working-directory-context` 必须排在 `dsh-working-directory` 之后**（0.3.0 起；目录上下文行与请求前校验归新插件）。

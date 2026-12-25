@@ -1,6 +1,6 @@
 # 08d · Session 状态层与作用域：State Map、投影读取、`dsh-scope`
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 本篇覆盖 0.3.0 起「注册状态搬到 `ctx.sessionData`」的契约。Session 三包分工见 `01-dsh-architecture.md`；Agent 创建见 `02b-agent-lifecycle.md`；工具作用域见 `03c-tools-pipeline.md`。
 
@@ -27,7 +27,7 @@ const turns = handle.stateOf(session.readonlyView())
 
 ### 停摆的键
 
-某键的 `apply` 抛错时，该键**停在已接受的前缀**（状态与水位冻结在最后一个成功事件），后续事件不再进入它；**其他键照常推进**。驱动侧对该键告警一次（`state "<key>" stopped at seq <n>`）。释放后的键仍可读，`registered: false`，直到有人从 `init` 重新注册。
+某键的 `apply` 抛错时，该键**停在已接受的前缀**（状态与水位冻结在最后一个成功事件），后续事件不再进入它；**其他键照常推进**。驱动侧对该键告警一次（`session "<id>" state "<key>" stopped at seq <n>: <error>`）。释放后的键仍可读，`registered: false`，直到有人从 `init` 重新注册。
 
 ### 内核状态
 
@@ -84,9 +84,12 @@ new ReadonlyArraySessionData(log, service)
 | `SESSION_DATA_READONLY` | 对只读 data 调 `append` |
 | `SESSION_DATA_SERVICE_UNAVAILABLE` | 服务实例已过期；或数组 data 的 `fork`（数组实现不支持 fork） |
 | `SESSION_STATE_INVALID_PERSISTED_FORM` | `register` 拒绝了不合法的持久化形式 |
+| `SESSION_STATE_VERSION_CONFLICT` | 同一状态键已以另一个 `stateVersion` 注册（同步抛错） |
 | `SESSION_STATE_UNREGISTERED` | 内核读的状态键在 data 的服务上未注册 |
 
 `Session.readonlyView()`（模块增强）、`SessionStore.prepare(data, options)`（同步构造、不接管、不 flush）与 `Session.fromData(data, options)`（静态构造）**只有 import `@deepseek-ai/dsh-session-data` 才可用**——只 import `dsh-session` 的类型拿不到。
+
+**0.4.0-alpha.1 的 data / fork 变化**：`readonlyView().fork(childId, { at, meta, signal })` 的 `at` 必须是**已存储事件**（`at >= persistedEventCount` 抛 `SessionForkError` / `INVALID_BOUNDARY`，不再夹到已存储长度）；新增 `signal`。`create` / `fork` / `open(id, { mode: 'write', signal })` 等待写句柄时取消：服务停止等待并关闭之后才返回的写句柄（关闭前同一 id 可能仍被占用；已提交历史保留）。自研 `SessionDataService.open` 写模式应在访问存储前 `signal?.throwIfAborted()`，并用 `this.waitForWriter(id, pending, signal)` 回收迟到写句柄。
 
 ## 4. `dsh-scope`：作用域注册原语
 

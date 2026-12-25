@@ -1,6 +1,6 @@
 # 03b · 工具进阶：后台任务、执行策略与 UI 卡片
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 本文件是工具参考的第 2/3 部分，覆盖后台任务、执行策略与观测钩子、UI 卡片。
 > 第 1 部分见 `03-tools.md`，第 3 部分见 `03c-tools-pipeline.md`。
@@ -34,6 +34,7 @@ return {
 - 预先中止的调用（已 abort 才进入 producer）判为失败。
 - 发布 jobId 后，用**任务自有的取消信号**（归 `job_kill` / owner dispose / 服务 teardown），不再用 `exec.signal`。
 - 前台工作仍与 `exec.signal` 耦合。
+- **0.4.0-alpha.1 的 jobs 协议**：`JobSpec` 增 `attached?` / `description?`；`JobRegistry` 增抽象 **`detach(id: JobId, caller?: SessionId): void`**，`JobEvent['type']` 增 **`'detached'`**。前台 shell 以 `attached: true` 注册，detach 前不出现在 `job.list` / `job_list`。继承 `JobRegistry` 或对 `JobEvent['type']` 做穷尽 `switch` 的插件必须补上。
 
 ## 5. 执行策略与观测（扩展点）
 

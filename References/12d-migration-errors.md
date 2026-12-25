@@ -1,7 +1,7 @@
 # 12d · 版本迁移错误（破坏性变更对照表：0.3.0-alpha.1 ~ 0.3.0-rc.2）
 
 > 本文件是错误自查清单的第 4 篇：**0.3.0 大版本**的破坏性变更。rc.4 ~ 0.2.3-alpha.4 见 `12c-migration-errors.md`；0.2.0 ~ 0.2.2-rc.3 见 `12b-migration-errors.md`；通用设计错误见 `12-mistakes.md`。
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 > 源指南目录：`docs/upgrade-guide/v0.2.3-alpha.4/`（22 篇，对应 0.3.0-alpha.1 那次发布）、`v0.3.0-alpha.1/`、`v0.3.0-rc.1/`、`v0.3.0-rc.2/`——篇名索引见 `13-upgrade-guides.md`。
 
 ## Agent 创建与生命周期

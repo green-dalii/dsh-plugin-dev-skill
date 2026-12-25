@@ -1,6 +1,6 @@
 # 02 · 插件基础：形态、生命周期、effect 与 HMR
 
-> 精简提炼自 develop/basic/（第一个插件）、develop/framework/（插件与生命周期）、cordis-tutorial 第 1、2 章。API 签名以本地 `@deepseek-ai/cordis` **4.2.1** + **`@deepseek-ai/*` 0.3.0-rc.4** 为准。基线变更与逐版本差异见 `References/00-INDEX.md` 与 SKILL.md §1；打包与安装见 `07-publish.md` / `07b-publish-advanced.md` §8；错误表见 `12-mistakes.md` / `12b-migration-errors.md`。
+> 精简提炼自 develop/basic/（第一个插件）、develop/framework/（插件与生命周期）、cordis-tutorial 第 1、2 章。API 签名以本地 `@deepseek-ai/cordis` **4.2.2-alpha.3** + **`@deepseek-ai/*` 0.4.0-alpha.1** 为准。基线变更与逐版本差异见 `References/00-INDEX.md` 与 SKILL.md §1；打包与安装见 `07-publish.md` / `07b-publish-advanced.md` §8；错误表见 `12-mistakes.md` / `12b-migration-errors.md`。
 
 ## 1. 插件是什么
 
@@ -136,7 +136,7 @@ export function apply(ctx: Context) {
 const fiber = ctx.plugin(myPlugin)
 await fiber.dispose()      // 卸载
 await fiber.restart()      // 用当前配置立即重载
-fiber.update(newConfig)    // 校验新配置；返回 void，重启挂在 internal/update waterfall 上
+await fiber.update(newConfig)    // 校验新配置；返回 Awaitable<void>（4.1.0 起），重启挂在 internal/update waterfall 上
 await fiber.await()        // 等待当前生命周期工作（含 update 触发的重启），并重抛启动错误
 ```
 

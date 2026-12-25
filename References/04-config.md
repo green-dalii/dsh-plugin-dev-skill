@@ -1,6 +1,6 @@
 # 04 · 插件配置与 Schemastery
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 精简提炼自 develop/basic/config、cordis-tutorial 第 5 章。
 
@@ -111,19 +111,19 @@ export function apply(ctx: Context, config: Config): void {
 }
 ```
 
-- 读 `.get()`；需要一致快照时在操作开始时读一次。跨字段校验写 `.check()`（Host 持久化前跑，不进序列化表单 schema）。
+- 读 `.get()`；需要一致快照时在操作开始时读一次（`Volatile<T>` 只有 `.get()`，没有 `.check()`）。
 - 每个实例要唯一 profile 条目 id。base bundle 已挂 `settings` 与 `config-editor`；自定义 profile 先读这两包 README。
 - `role('secret')` 让值不出现在表单响应里；凭据走 credentials 域。
 - 改一个字段 → 存 → 检查 profile patch、下一次消费、插件实例 identity 不变、重启后仍在；非法值被拒且文件与活值都不变。
 - 自定义设置页从 Plugins 页 owner 拿 `form.state` 与 `form.mutate(ops, expectedRevision)`；Host 校验完整 Config 并经 ConfigEditor + volatile HMR 落盘。页面注册见 `packages/client/ui-plugin-manager/README.md#configuration-pages`；原文 `docs/cookbook/adding-a-settings-card.md`。
 
-## 8. Loader / Include 1.2.1：YAML 与条目解析（0.2.3-alpha.2）
+## 8. Loader / Include 1.2.2-alpha.3：YAML 与条目解析（0.2.3-alpha.2 起）
 
-`@deepseek-ai/cordis-plugin-loader`（Loader **1.2.1**）与 `@deepseek-ai/cordis-plugin-include`（Include **1.2.1**）在 `Include` 与 `parseEntryYaml` 中均按 **YAML 1.2 core schema** 解析（不再是 js-yaml 的 JSON schema）：`0b101` 现在读成字符串 `'0b101'`（不再是数字 5）；空的 `!!js` 标量变成空表达式 → `undefined`。
+`@deepseek-ai/cordis-plugin-loader`（Loader **1.2.2-alpha.3**）与 `@deepseek-ai/cordis-plugin-include`（Include **1.2.2-alpha.3**）在 `Include` 与 `parseEntryYaml` 中均按 **YAML 1.2 core schema** 解析（不再是 js-yaml 的 JSON schema）：`0b101` 现在读成字符串 `'0b101'`（不再是数字 5）；空的 `!!js` 标量变成空表达式 → `undefined`。
 
 **条目选项校验**（不合规即整条拒绝）：`name` 必须是字符串，`group` 必须是布尔，`disabled` 必须是布尔或 `!!js` 表达式，`group: true` **必须带 `config` 列表**（可为空），`inject` 是字符串列表或映射，`isolate` 是映射且值只能为 `true` 或字符串。被拒条目**不阻断兄弟条目**；required 条目（如 `webserver`）被拒会**终止启动**，其余只告警。Include 文件里某条目不是映射 → **整个文件被拒**。含 `:` 的 id 仍被接受。错误位置写成 `file:line:column`。模块找不到 → `ModuleNotFoundError`（不再带 `imported from`），但 `code` 仍是 `ERR_MODULE_NOT_FOUND`。
 
-**`applyEntryPatches(data, patches, warn)`** 现在返回 **`{ data, index }`**（不再是条目列表），并把生成的 id 写回 `patches` 中被替换 group 的匿名 `config` 条目；要保持入参不变就传 `structuredClone(patches)`。`parseEntryYaml` 改为抛 `yaml` 包的 **`YAMLError`**（原 js-yaml `YAMLException`）；`entryYamlErrorPosition(error)` 不变。
+**`applyEntryPatches(data, patches, warn)`** 现在返回 **`{ data, index }`**（不再是条目列表），并把生成的 id 写回 `patches` 中被替换 group 的匿名 `config` 条目；要保持入参不变就传 `structuredClone(patches)`。`parseEntryYaml` 改为抛 `yaml` 包的 **`YAMLError`**（原 js-yaml `YAMLException`）；`entryYamlErrorPosition(error)` 不变。1.2.2-alpha.3 起 `isolate`/`intercept` 的键把关联服务名 `.` 规范化为 `:`（旧写法仍兼容）；cordis 的 `ctx.on`/`once` 第三参只接受 `EventOptions` 对象（见 `09b`）。
 
 ## 9. DeepSeek 网页搜索默认（0.2.3-alpha.2）
 

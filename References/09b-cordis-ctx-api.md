@@ -1,15 +1,17 @@
 # 09b · Cordis ctx API 速查
 
-> SDK 基线：`@deepseek-ai/*` **0.3.0-rc.4**（cordis **4.2.1**）。
+> SDK 基线：`@deepseek-ai/*` **0.4.0-alpha.1**（cordis **4.2.2-alpha.3**）。
 
 > 本文件是 Cordis 入门指南的第 2 篇：速查 ctx 继承面与常用 API（事件、注册表、副作用、服务存储、上下文派生、环境句柄、框架继承事件）；第 1 篇见 `09-cordis-primer.md`（核心概念、分发模式、Waterfall 语义、Plugin / Fiber / Loader / 实践规则）。
 
 ## 4. ctx API 速查（框架继承面 + 常用）
 
 **事件**（混入 ctx）：
-- `ctx.on(name, listener, options?)` / `ctx.once(...)` — 注册监听器（effect，卸载自动移除）；返回移除用的 disposer（`() => boolean`）；options 布尔 = `prepend` 简写，对象为 `{ prepend, global }`
+- `ctx.on(name, listener, options?)` / `ctx.once(...)` — 注册监听器（effect，卸载自动移除）；返回 disposer（`() => boolean`）；`options` 为 `{ prepend?, global? }`——**cordis 4.2.2-alpha.3 起只接受对象**，布尔 `prepend` 简写已移除
 - `global: true` = 跳过作用域过滤检查，始终接收事件；其余监听器默认受 scope 过滤（见 `06b-events.md` §6）
 - `ctx.emit` / `ctx.parallel` / `ctx.serial` / `ctx.bail` / `ctx.waterfall` — 五种分发；每种都有 `(thisArg, name, ...args)` 重载，用于作用域过滤分发
+
+**关联服务键名（cordis 4.2.2-alpha.3 起）**：`inject: ['remote:goals']`、`ctx.get('connection:authentication')`、`ctx.provide('uiSession:sessionStatus', v)`。`inject`、`ctx.get/set/provide/isolate/intercept` 与 Loader 的 `isolate`/`intercept` 都用 `:`；**属性访问仍是 `ctx.remote.goals` / `ctx.connection.authentication` / `ctx.uiSession.sessionStatus`**。自定义关联服务经 `Service.tracker.associate` 注册为 `<associate>:<prop>`。旧 `.` 写法仍被静默规范化兼容。
 
 **注册表**：
 - `ctx.plugin(plugin, ...config)` — 加载插件（函数/类/对象），返回 fiber（可 await）
@@ -43,7 +45,7 @@
 
 **框架继承事件**（低频，知道即可；标注的是分发模式）：
 - 通知型：`internal/plugin`、`internal/status`、`internal/service`、`internal/dispatch`、`internal/commit`（程序化更新时在生命周期切换**之前**持久化原始配置；`noSave` 的更新不触发）
-- waterfall 拦截：`internal/config`（解析插件配置）、`internal/update`（签名 `(this: Fiber, resolvedConfig: any, next: () => Awaitable<void>): Awaitable<void>`——cordis **4.1.0** 起 `noSave` **不再传入监听器**（它仍是 `Fiber.update()` 的第二个实参）；跳过 `next()` 即否决；cordis **4.2.1** 起 `next` 返回 `Awaitable<void>`，可以 `await next()`（4.1.0 时只能同步调用——上游 loader 曾把 `await next()` 改成 `next()`））、`internal/get` / `internal/set`（经 ctx 代理读写服务）、`loader/patch-context`（同样只同步调用）
+- waterfall 拦截：`internal/config`（解析插件配置）、`internal/update`（签名 `(this: Fiber, resolvedConfig: any, next: () => Awaitable<void>): Awaitable<void>`——cordis **4.1.0** 起 `noSave` **不再传入监听器**（它仍是 `Fiber.update()` 的第二个实参）；跳过 `next()` 即否决；cordis **4.2.1** 起 `next` 返回 `Awaitable<void>`，可以 `await next()`（4.1.0 时只能同步调用——上游 loader 曾把 `await next()` 改成 `next()`））、`internal/get` / `internal/set`（经 ctx 代理读写服务；收到的是规范化后的服务名）、`loader/patch-context`（同样 `Awaitable<void>`，loader 会 `await next()`）
 - bail：`internal/listener`（注册监听器前，非 null 结果替换注册）
 - 其它（通知型）：`loader/config-update`、`loader/entry-init`、`loader/partial-dispose`、`loader/volatile-update`、`hmr/change`、`hmr/reload`
 
