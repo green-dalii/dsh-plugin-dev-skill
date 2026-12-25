@@ -1,0 +1,37 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'green-dalii/dsh-plugin-dev-skill'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Tag must match package.json version
+        run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+
+      - name: Run tests
+        run: npm test
+
+      # npm Trusted Publishing: npm CLI exchanges the GitHub OIDC token for a
+      # short-lived publish credential. There is deliberately no NPM_TOKEN.
+      - name: Publish with provenance
+        run: npm publish --access public --provenance

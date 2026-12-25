@@ -4,7 +4,7 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-plugin-dev-skill?label=npm&logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-dev-skill)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-dev-skill?label=downloads%2Fmonth&logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-dev-skill)
-[![Skill version](https://img.shields.io/badge/skill-0.16.0-brightgreen)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/VERSION)
+[![Skill version](https://img.shields.io/badge/skill-0.16.1-brightgreen)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/VERSION)
 [![Updated](https://img.shields.io/badge/updated-2026--12--25-informational)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/CONTRIBUTING.md)
@@ -106,6 +106,7 @@ bash scripts/verify.sh
 它检查 `VERSION`、`SKILL.md`、`CHANGELOG.md`、`package.json` 四处版本是否一致；阅读预算与路由索引是否完整；每篇参考是否声明同一个 SDK 基线；每条官方 URL 是否返回 200；有没有跨引用指向已不存在的文件。想快跑一部分，就设 `SKIP_URLS=1`、`SKIP_BUDGET=1` 等开关。
 
 - **CI 每次 push 都跑同一道门**，外加 shellcheck 和 `npm test`（安装器的 8 项测试）。它不判一句话对不对——那要人对着源码读；但过期的版本、死掉的链接、超重的文件，别想混过去。
+- **带 provenance，不带 token。** 0.16.1 起的版本由 GitHub Actions 通过 npm Trusted Publishing（OIDC）发布并附 provenance；仓库里没有 `NPM_TOKEN`。0.16.0 是 npm 对新包名要求的一次性交互式 2FA 引导。
 
 ## 项目结构
 
@@ -121,7 +122,7 @@ dsh-plugin-dev-skill/
 ├── AGENTS.md             # 在本仓库干活的 CLI Agent 约定
 ├── CONTRIBUTING.md / SECURITY.md
 ├── README.md / README.zh-CN.md
-└── .github/workflows/ci.yml
+└── .github/workflows/      # ci.yml（质量门）+ publish.yml（OIDC 发布）
 ```
 
 ## 常见问题（FAQ）

@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-dev-skill",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Agent skill for DeepSeek Harness plugin development: 37 compact references, 11 invariants, copy-ready SDK templates, and a cross-version migration ledger pinned to DSH 0.4.0-alpha.1.",
   "keywords": [
     "agent-skills",

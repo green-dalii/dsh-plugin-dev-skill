@@ -49,7 +49,8 @@ files into a skills directory; the npm tarball is built from the same sources. V
 | `scripts/verify.sh` | Yes — but treat changes here as touching the project's CI gate. Verify locally before pushing. |
 | `AGENTS.md` | Yes — this file (incl. Design decisions below). |
 | `examples/` (deleted in 0.6.3) | No directory exists. If you think you need one, see Design decisions below. |
-| `LICENSE` / `SECURITY.md` / `.github/` | No — without an explicit user request. |
+| `.github/workflows/` | Yes — CI gate and the OIDC publish workflow (Trusted Publishing, explicit user request). Never add a long-lived npm token; keep `id-token: write` scoped to the publish job. |
+| `LICENSE` / `SECURITY.md` | No — without an explicit user request. |
 
 ## What you must NOT do
 
@@ -158,6 +159,14 @@ Recorded here so they survive across releases; CHANGELOG.md only logs *what* cha
   folded into `description` (371 characters, under the spec's 1024 limit) so strict validators and
   picky hosts accept the folder; DSH still gets the when-to-use cue from the description.
   `verify.sh` enforces the allowed field set and the description limit.
+- **Trusted Publishing for npm releases** (since 0.16.1): pushing a `v*` tag triggers
+  `.github/workflows/publish.yml`, which publishes with npm Trusted Publishing (GitHub OIDC,
+  `id-token: write`, Node 24, `npm publish --provenance`) and contains no npm token. npm cannot
+  pre-configure a trusted publisher for a package that does not exist yet, so the initial 0.16.0
+  was claimed with one interactive 2FA publish; the trusted publisher
+  (`green-dalii/dsh-plugin-dev-skill` → `publish.yml`, direct publish allowed) covers 0.16.1 and
+  every later tag. The workflow first checks that the tag is `v<package.json version>` and runs
+  `npm test`. Do not resurrect a bypass-2FA token in this repo or in Actions secrets.
 - **UI-layer breaking renames live in `References/14-workflow-and-scope.md` only, not in the manual body** (since 0.7.0, relocated in 0.9.0):
   the 0.2.1-rc.1 ~ 0.2.2-alpha.2 cycle renamed a lot of Client-UI surfaces (context menus,
   Slot paths, `fileDrag` injection, web file download, reasoning `rawText`). `SKILL.md` has

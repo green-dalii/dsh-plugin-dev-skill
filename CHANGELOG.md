@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-25
+
+首个经 npm Trusted Publishing（OIDC）发布的版本。0.16.0 是 npm 要求的首包引导（新包名必须完成一次交互式 2FA 发布，之后才能配置 trusted publisher）；从 0.16.1 起，发布不再需要任何长期 npm token。
+
+### 新增
+
+- **`.github/workflows/publish.yml`**：推送 `v*` tag 时由 GitHub Actions 以 OIDC 发布。`permissions` 仅 `contents: read` + `id-token: write`；Node 24；先校验 tag 与 `package.json` 版本一致并跑 `npm test`，再执行 `npm publish --access public --provenance`。无 `NPM_TOKEN` secret。
+
+### 变更
+
+- **`VERSION`**、`SKILL.md` `metadata.version`、`package.json`、双语 README 的 `skill-` 徽章：`0.16.0 → 0.16.1`。
+- **双语 README**：Verification 段增加发布链路说明（0.16.1 起 OIDC + provenance，仓库无长期 npm token；0.16.0 为首包 2FA 引导）；结构树补 `publish.yml`。
+- **`CONTRIBUTING.md`**：发版清单改为 Trusted Publishing 流程（`v*` tag 触发 OIDC；首次新包名需一次交互式 2FA；不再本地 `npm publish`）。
+- **`AGENTS.md`**：`.github/workflows/` 纳入允许改动范围；记录 Trusted Publishing 的设计取舍与首包限制。
+
 ## [0.16.0] - 2026-12-25
 
 首次发布到 npm（`dsh-plugin-dev-skill`）。技能事实与 SDK 基线（`0.4.0-alpha.1`）不变，本轮增加分发层并重写 README。

@@ -4,7 +4,7 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-plugin-dev-skill?label=npm&logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-dev-skill)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-dev-skill?label=downloads%2Fmonth&logo=npm&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-dev-skill)
-[![Skill version](https://img.shields.io/badge/skill-0.16.0-brightgreen)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/VERSION)
+[![Skill version](https://img.shields.io/badge/skill-0.16.1-brightgreen)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/VERSION)
 [![Updated](https://img.shields.io/badge/updated-2026--12--25-informational)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/green-dalii/dsh-plugin-dev-skill/blob/main/CONTRIBUTING.md)
@@ -106,6 +106,7 @@ bash scripts/verify.sh
 It checks that `VERSION`, `SKILL.md`, `CHANGELOG.md` and `package.json` agree; that the reading budget and routing index are intact; that every reference declares the same SDK baseline; that every official URL returns 200; and that no cross-reference points at a missing file. Set `SKIP_URLS=1`, `SKIP_BUDGET=1`, and their siblings for a quick partial run.
 
 - **CI runs the same gate on every push**, plus shellcheck and `npm test` (eight tests for the installer). The gate does not judge whether a sentence is true — that takes reading the source. It does make stale versions, dead links, and over-budget files impossible to slip through.
+- **Provenance, not a token.** Releases from 0.16.1 onward are published by GitHub Actions through npm Trusted Publishing (OIDC) with provenance; there is no `NPM_TOKEN` in this repo. 0.16.0 was the one-time interactive 2FA bootstrap npm requires for a brand-new package.
 
 ## Repository map
 
@@ -121,7 +122,7 @@ dsh-plugin-dev-skill/
 ├── AGENTS.md             # conventions for CLI agents working in this repo
 ├── CONTRIBUTING.md / SECURITY.md
 ├── README.md / README.zh-CN.md
-└── .github/workflows/ci.yml
+└── .github/workflows/      # ci.yml (gate) + publish.yml (OIDC release)
 ```
 
 ## FAQ

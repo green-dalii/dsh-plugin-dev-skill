@@ -39,14 +39,15 @@
 
 | 位置 | 需要更新什么 |
 |---|---|
-| `VERSION`（单行，如 `0.16.0`） | 技能版本号。**必须与 `SKILL.md` frontmatter 的 `metadata.version`、`CHANGELOG.md` 最新条目标题、`package.json` 的 `version` 四处一致** |
+| `VERSION`（单行，如 `0.16.1`） | 技能版本号。**必须与 `SKILL.md` frontmatter 的 `metadata.version`、`CHANGELOG.md` 最新条目标题、`package.json` 的 `version` 四处一致** |
 | `package.json` | `name` 与 frontmatter 一致，`version` 与 `VERSION` 一致；改技能载荷时同步 `files`/`bin` |
 | `SKILL.md` frontmatter `metadata` | 同步 `version` 与 `sdk-baseline` |
 | `README.md` / `README.zh-CN.md` 徽章行 | `updated-YYYY--MM--DD`（更新日期，双连字符转义）；`DeepSeek Harness-<版本>`（本轮实测适配的 DSH 版本）；`skill-<版本>`；npm 版本与月下载量徽章（shields.io 自动取 npm 数据，只需保持包名正确）与文件树 |
 | `SKILL.md` 顶部「SDK 基线」 | 实测所用的 `@deepseek-ai/*` 版本（含 cordis 版本） |
 | `References/00-INDEX.md` | 「SDK 基线」说明与术语对照表（上游重命名备忘） |
 | `CHANGELOG.md` | 新增版本条目（[Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式） |
-| git + npm | 提交、打 tag（`vX.Y.Z`）并推送；`npm publish`（`publishConfig` 固定 registry.npmjs.org，`prepublishOnly` 自动先跑 `npm test`）。发布前先 `npm whoami --registry https://registry.npmjs.org` |
+| Trusted Publishing | 推送 `vX.Y.Z` tag 即触发 `.github/workflows/publish.yml`：GitHub Actions 用 OIDC 换取短期发布凭据，运行 `npm test` 后执行 `npm publish --provenance`。仓库和 Actions secrets 里都不放 npm token。npm 只能给已存在的包配置 trusted publisher：**新包名的首个版本仍需维护者在终端交互式完成一次 2FA `npm publish`**；之后在包 Settings → Trusted Publisher 绑定 `green-dalii/dsh-plugin-dev-skill` → `publish.yml`（允许 `npm publish`），新配置需在 48 小时内完成首次成功发布 |
+| git | 提交、打 tag（`vX.Y.Z`）并推送；新 tag 会触发上面的发布 workflow |
 
 > `VERSION` 是 Agent 在载入技能时用于比对更新的依据（见 `SKILL.md` §1 与 `References/15-self-update.md`），所以**发版必须同步它**，否则更新检查会失效。
 
